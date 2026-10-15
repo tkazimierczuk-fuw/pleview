@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
+if(POLICY CMP0100)
+    cmake_policy(SET CMP0100 NEW) # let AUTOMOC see the .hh headers
+endif()
 
 if(NOT QT_VERSION_MAJOR)
     find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)

@@ -1,5 +1,9 @@
 CMAKE_MINIMUM_REQUIRED (VERSION 3.16)
 
+if(POLICY CMP0144)
+    cmake_policy(SET CMP0144 NEW) # honour -DBOOST_ROOT when locating BoostConfig.cmake
+endif()
+
 PROJECT(pleview)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -217,12 +221,22 @@ IF(WIN32)
      get_target_property(_qmake_executable Qt::qmake IMPORTED_LOCATION)
      get_filename_component(_qt_bin_dir "${_qmake_executable}" DIRECTORY)
      find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin_dir}")
-     INSTALL(CODE "execute_process(COMMAND \"${WINDEPLOYQT_EXECUTABLE}\" --release --no-translations --no-system-d3d-compiler --no-opengl-sw \"\${CMAKE_INSTALL_PREFIX}/pleview.exe\")")
+     SET(_windeployqt_flags --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-compiler-runtime)
+     if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+         LIST(APPEND _windeployqt_flags --no-system-dxc-compiler) # ~16 MB, not needed by a widgets app
+     endif()
+     STRING(REPLACE ";" " " _windeployqt_flags "${_windeployqt_flags}")
+     INSTALL(CODE "execute_process(COMMAND \"${WINDEPLOYQT_EXECUTABLE}\" ${_windeployqt_flags} \"\${CMAKE_INSTALL_PREFIX}/pleview.exe\")")
+
+     # Ship the MSVC runtime DLLs next to pleview.exe, so that the Visual C++
+     # Redistributable does not have to be installed separately
+     SET(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ".")
+     INCLUDE(InstallRequiredSystemLibraries)
 
     # Our path for customization of install procedure
     set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/install" ${CMAKE_MODULE_PATH})
 
-    SET(CPACK_GENERATOR "NSIS")
+    SET(CPACK_GENERATOR "NSIS;ZIP") # installer and a portable zip
     SET(CPACK_NSIS_EXECUTABLES_DIRECTORY ".")
     SET(CPACK_PACKAGE_EXECUTABLES "pleview;PLEview-${PLEVIEW_VERSION}")
     SET(CPACK_PACKAGE_ICON "${pleview_SOURCE_DIR}/img\\\\icon-installer.gif")
