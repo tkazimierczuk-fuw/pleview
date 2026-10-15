@@ -34,7 +34,7 @@ MapWithMarker::MapWithMarker(PlotRangesManager * plotRangesManager)
 
     zoomer->setMousePattern(QwtEventPattern::MouseSelect1, Qt::LeftButton);
     unzoomer->setMousePattern(QwtEventPattern::MouseSelect1, Qt::RightButton);
-    picker->setMousePattern(QwtEventPattern::MouseSelect1, Qt::MidButton);
+    picker->setMousePattern(QwtEventPattern::MouseSelect1, Qt::MiddleButton);
 
     picker1 = new QwtPlotPicker(this->canvas());
     picker1->setStateMachine(new QwtPickerDragPointMachine());
@@ -100,7 +100,7 @@ void MapWithMarker::print() {
     if (dialog->exec() != QDialog::Accepted)
         return;
 
-    QRect rect = printer.pageRect();
+    QRect rect = printer.pageRect(QPrinter::DevicePixel).toRect();
     QPoint pageCenter = QPoint(rect.width()/2, rect.height()/2);
     int preferredHeight = height() * rect.width() / width();
     if(rect.height() > preferredHeight)

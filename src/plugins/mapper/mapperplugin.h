@@ -57,7 +57,7 @@ protected:
     QPointF posToCoordinates(QPoint pos) const;
 
 private:
-    QMatrix scaling;
+    QTransform scaling;
     VoronoiPlotItem * plotter;
 
     //! Exports current map to png file (called by the context menu)

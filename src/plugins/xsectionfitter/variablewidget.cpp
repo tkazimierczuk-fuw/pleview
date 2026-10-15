@@ -159,7 +159,7 @@ void VariableWidget::updateVariables() {
         _varWidgets.append(item);
     }
 
-    qSort(_varWidgets.begin(), _varWidgets.end());
+    std::sort(_varWidgets.begin(), _varWidgets.end());
 
     for(int i = 0; i < _varWidgets.size(); i++) {
         _layout->addWidget(_varWidgets[i].label, i, 0);

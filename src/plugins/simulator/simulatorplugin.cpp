@@ -140,7 +140,7 @@ void SimulatorPluginObject::queryParameters() {
     QDoubleValidator * validator =  new QDoubleValidator(this);
     int layoutOffset = layout->rowCount() - 2;
 
-    QStringList pars = data.split(QRegExp("\\s+"), QString::SkipEmptyParts);
+    QStringList pars = data.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
     for(int i = 0; i+1 < pars.size(); i += 2) {
         QLabel * label = new QLabel(pars[i]);
         _valueLabels.append(label);

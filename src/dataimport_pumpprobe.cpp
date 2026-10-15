@@ -42,7 +42,7 @@ std::unique_ptr<GridData2D> AsciiPumpProbeImport::read(QIODevice *device, bool i
         }
 
         QString line = device->readLine();
-        QStringList tokens = line.split(QRegExp("\\s+"), QString::SkipEmptyParts);
+        QStringList tokens = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
 
         if(tokens.size() < 1)
             continue;

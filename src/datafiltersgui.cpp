@@ -132,7 +132,7 @@ void DataFiltersGui::ModelChangeAction::currentChanged(QModelIndex current) {
 
 
 void DataFiltersGui::ModelChangeAction::sendSignal() {
-    emit setCurrent(QModelIndex(), 0);
+    emit setCurrent(QModelIndex(), QItemSelectionModel::NoUpdate);
     switch(_type) {
     case Up:
         emit swapItems(row, row-1);

@@ -12,7 +12,7 @@ public:
     QString report() const;
 
 private:
-    QVector<QPair<QString, QTime> > started;
+    QVector<QPair<QString, QElapsedTimer> > started;
     QMap<QString, QTime> totalTimes;
     QVector<int> minus;
 };

@@ -136,7 +136,7 @@ bool PleDataReader::readLine(QIODevice *device, double *x, double *y, double *z)
     if(device->atEnd())
         return false;
     QString line = device->readLine();
-    QStringList tokens = line.split(QRegExp("\\s+"));
+    QStringList tokens = line.split(QRegularExpression("\\s+"));
     /* TODO: check for y */
     if(tokens.size() < 2)
         return false;

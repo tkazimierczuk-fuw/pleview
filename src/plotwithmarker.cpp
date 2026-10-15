@@ -107,7 +107,7 @@ void PlotWithMarker::setZoomMode() {
     zoomer->setMousePattern(QwtEventPattern::MouseSelect1, Qt::LeftButton);
     unzoomer->setEnabled(true);
     unzoomer->setMousePattern(QwtEventPattern::MouseSelect1, Qt::RightButton);
-    picker->setMousePattern(QwtEventPattern::MouseSelect1, Qt::MidButton);
+    picker->setMousePattern(QwtEventPattern::MouseSelect1, Qt::MiddleButton);
 }
 
 void PlotWithMarker::setMarkerMode() {

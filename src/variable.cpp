@@ -75,9 +75,9 @@ void Variable::unserializeAttribute(const QXmlStreamAttribute &attribute) {
         else if (typeString == "col")
             type = Col;
         else if (typeString == "value")
-            typeString = Value;
+            type = Value;
         else if (!typeString.isEmpty())
-            typeString = None;
+            type = None;
     }
     else if(attribute.name() == "fixed") {
         if(attribute.value().compare(QString("true"), Qt::CaseInsensitive) == 0)

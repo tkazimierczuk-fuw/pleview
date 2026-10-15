@@ -14,7 +14,9 @@ QString seekChildElement(QXmlStreamReader * reader, const QString &childName1,
 
 
 void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, const QString & value);
+void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, const char * value); // otherwise literals would pick the bool overload
 void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, int value);
+void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, qsizetype value); // container sizes in Qt6
 void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, bool value);
 void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, double value);
 
@@ -31,6 +33,7 @@ void readXmlChild(QXmlStreamReader * reader, QVector<double> * target);
 
 
 void writeXmlAttribute(QDomNode &node, const QString & name, const QString & value);
+void writeXmlAttribute(QDomNode &node, const QString & name, const char * value); // otherwise literals would pick the bool overload
 void writeXmlAttribute(QDomNode &node, const QString & name, int value);
 void writeXmlAttribute(QDomNode &node, const QString & name, bool value);
 void writeXmlAttribute(QDomNode &node, const QString & name, double value);

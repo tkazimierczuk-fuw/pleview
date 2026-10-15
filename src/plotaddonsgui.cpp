@@ -105,7 +105,7 @@ void PlotAddonsDialog::addPlugin(PlotAddon *plugin) {
     plugins.append(plugin);
     QListWidgetItem * item = new QListWidgetItem(plugin->name());
     listWidget->addItem(item);
-    listWidget->setItemSelected(item, true);
+    item->setSelected(true);
 }
 
 

@@ -21,7 +21,7 @@ std::unique_ptr<GridData2D> AsciiMultiFileImport::read(QIODevice * device, bool 
 
     QMap<double, QString> files;
     while(!device->atEnd()) {
-        QStringList line = QString(device->readLine()).split(QRegExp("\\s+"), QString::SkipEmptyParts);
+        QStringList line = QString(device->readLine()).split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
         if(line.size() == 0)
             continue;
         else if (line.size() == 2) {
@@ -93,7 +93,7 @@ bool AsciiImportFormat::readAsciiLine(QIODevice *device, double *x, double *y, d
     if(device->atEnd())
         return false;
     QString line = device->readLine();
-    QStringList tokens = line.split(QRegExp("\\s+"), QString::SkipEmptyParts);
+    QStringList tokens = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
     /* TODO: check for y */
     if(tokens.size() < 2)
         return false;
@@ -303,7 +303,7 @@ std::unique_ptr<GridData2D> AsciiMatrixImport::read(QIODevice *device, bool inte
     if(flags & readYs) {
 
         QString line = device->readLine();
-        QStringList tokens = line.split(QRegExp("\\s+"), QString::SkipEmptyParts);
+        QStringList tokens = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
         if(flags & skipFirst && tokens.size() > 0)
             tokens.removeFirst();
 
@@ -329,7 +329,7 @@ std::unique_ptr<GridData2D> AsciiMatrixImport::read(QIODevice *device, bool inte
         }
 
         QString line = device->readLine();
-        QStringList tokens = line.split(QRegExp("\\s+"), QString::SkipEmptyParts);
+        QStringList tokens = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
 
         if(tokens.size() < 1)
             break;

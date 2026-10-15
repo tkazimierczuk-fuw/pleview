@@ -60,6 +60,11 @@ void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, const QS
     writer->writeAttribute(name, value);
 }
 
+void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, const char * value)
+{
+    writeXmlAttribute(writer, name, QString::fromUtf8(value));
+}
+
 
 bool readXmlAttribute(QXmlStreamReader * reader, const QString &name, QString * destination)
 {
@@ -78,6 +83,11 @@ bool readXmlAttribute(QXmlStreamReader * reader, const QString &name, QString * 
 
 
 void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, int value)
+{
+    writeXmlAttribute(writer, name, QString::number(value));
+}
+
+void writeXmlAttribute(QXmlStreamWriter * writer, const QString & name, qsizetype value)
 {
     writeXmlAttribute(writer, name, QString::number(value));
 }
@@ -188,6 +198,10 @@ void readXmlChild(QXmlStreamReader * reader, QVector<double> * target) {
 
 void writeXmlAttribute(QDomNode &node, const QString & name, const QString & value) {
     node.toElement().setAttribute(name, value);
+}
+
+void writeXmlAttribute(QDomNode &node, const QString & name, const char * value) {
+    writeXmlAttribute(node, name, QString::fromUtf8(value));
 }
 
 

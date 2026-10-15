@@ -68,7 +68,7 @@ void DataFilterManager::swapItems(int index1, int index2) {
 
     beginResetModel();
     if(index1 >= 0 && index1 < _objects.size()) // index2 already checked
-        _objects.swap(index1, index2);
+        _objects.swapItemsAt(index1, index2);
     endResetModel();
 }
 
@@ -88,7 +88,7 @@ QVariant DataFilterManager::data(const QModelIndex & index, int role) const {
     case Qt::DisplayRole:
         return filter->name();
     case Qt::UserRole:
-        return qVariantFromValue(filter->controlWidget());
+        return QVariant::fromValue(filter->controlWidget());
     case Qt::CheckStateRole:
         return filter->enabled() ? Qt::Checked : Qt::Unchecked;
     default:

@@ -9,12 +9,13 @@ TimeCounter::TimeCounter()
 
 
 void TimeCounter::start(const QString &name) {
-    QTime time = QTime::currentTime();
-    started.append(QPair<QString, QTime>(name, time));
+    QElapsedTimer timer;
+    timer.start();
+    started.append(QPair<QString, QElapsedTimer>(name, timer));
 }
 
 void TimeCounter::stop() {
-    QPair<QString, QTime> last = started.last();
+    QPair<QString, QElapsedTimer> last = started.last();
     started.pop_back();
     QTime time = totalTimes.value(last.first, QTime(0, 0, 0, 0));
     int przyrost = last.second.elapsed();

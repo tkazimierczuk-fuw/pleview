@@ -10,11 +10,17 @@
 6. Agree to the terms and conditions and confirm that you're an individual
 7. Select Custom Installation
 8. Check the following packages in the `Qt` category:
-   - `Qt 6.2.3 > MinGW 11.2.0 64-bit`
-   - `Qt 6.2.3 > MSVC 2019 64-bit` (optional for Visual Studio)
-   - `Developer and Designer Tools > MinGW 11.2.0 64-bit` (skip that if you plan to use Visual Studio)
-9. There is a chance that the project is still using `Qt 5.15.2`. If that is the case pick the same options for that version, but not the different MinGW version required
+   - `Qt 6.8.x > MSVC 2022 64-bit` (tested with Qt 6.8.3 and Visual Studio 2022 Build Tools)
+   - Alternatively `Qt 6.8.x > MinGW 64-bit` together with `Developer and Designer Tools > MinGW 64-bit` (not tested yet)
+9. The project still builds with `Qt 5.15` as well (see below)
 10. Proceed with the installation
+
+Instead of the online installer, Qt can also be downloaded without an account using [aqtinstall](https://github.com/miurahr/aqtinstall):
+
+```
+pip install aqtinstall
+aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O C:\Qt
+```
 
 ## Git
 
@@ -49,3 +55,18 @@ git clone https://github.com/tkazimierczuk-fuw/pleview
 8. In Qt Creator's CMake settings (or on the `cmake` command line), set `BOOST_ROOT` to your Boost installation, e.g. `-DBOOST_ROOT=C:/boost`
 9. In the bottom left, click on `Debug` and change it to `Release`
 10. Verify that the project builds succesfully, by running it with `Ctrl+R`
+
+## Building from the command line
+
+From a "x64 Native Tools Command Prompt for VS 2022":
+
+```
+cmake -S pleview -B build -G Ninja -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64 -DBOOST_ROOT=C:/boost
+cmake --build build
+cmake --install build --prefix C:/pleview-install
+```
+
+The install step copies the required Qt libraries next to `pleview.exe` (via `windeployqt`).
+
+CMake uses Qt6 if it can find it and falls back to Qt5 otherwise. To choose explicitly, add
+`-DQT_VERSION_MAJOR=5` or `-DQT_VERSION_MAJOR=6` (and point `CMAKE_PREFIX_PATH` at that Qt).

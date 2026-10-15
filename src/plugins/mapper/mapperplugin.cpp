@@ -45,8 +45,8 @@ void SimpleVoronoiWidget::paintEvent(QPaintEvent *event) {
         return;
     double s11 = width() / target.width();
     double s22 = -height() / target.height();
-    scaling.setMatrix( s11, 0, 0, s22,  -target.left()*s11, height() - target.top()*s22);
-    painter.setMatrix(scaling);
+    scaling = QTransform( s11, 0, 0, s22,  -target.left()*s11, height() - target.top()*s22);
+    painter.setTransform(scaling);
 
     plotter->draw(&painter);
 }

@@ -94,7 +94,7 @@ ParserGenericWidget::ParserGenericWidget(mu::Parser * parser) : _parserInterface
 
 
 void ParserGenericWidget::createInputWidget(QWidget * widget) {
-    layout->setMargin(0);
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->insertWidget(0, widget);
 }
 

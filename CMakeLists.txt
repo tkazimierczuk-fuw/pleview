@@ -174,6 +174,12 @@ ${pleview_SOURCE_DIR}/src/plugins/zeemanplugin/linleastsq.cpp
 SET(RC_SRCS ${pleview_SOURCE_DIR}/img/resources.qrc)
 
 ADD_EXECUTABLE(pleview WIN32 ${Pleview_SRCS} ${RC_SRCS} ${pleview_SOURCE_DIR}/img/pleview.rc ${plugin_SRCS})
+if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+    # Qt6 defines both UNICODE and _UNICODE; _UNICODE would switch muParser to
+    # wide strings, which PLEview does not use. Keep the Qt5 behaviour.
+    qt_disable_unicode_defines(pleview)
+    target_compile_definitions(pleview PRIVATE UNICODE)
+endif()
 TARGET_LINK_LIBRARIES(pleview Qt::Widgets Qt::Svg Qt::PrintSupport Qt::Concurrent Qt::Xml qwt4pleview muparser zlib voro)
 
 
