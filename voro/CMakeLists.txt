@@ -1,24 +1,16 @@
-PROJECT(voro)
+cmake_minimum_required(VERSION 3.16)
 
-cmake_minimum_required(VERSION 3.5)
+project(voro)
 
-project(qwt4pleview)
-
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
-cmake_policy(SET CMP0100 NEW)
 
-find_package(Qt5Widgets REQUIRED)
-find_package(Qt5Xml REQUIRED)
-
-include_directories(${Qt5Widgets_INCLUDE_DIRS})
-include_directories(${Qt5Xml_INCLUDE_DIRS})
-
-
-OPTION(USEQWT "Include VoronoiItem for QwtPlot" OFF)
-
+if(NOT QT_VERSION_MAJOR)
+    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
+endif()
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Xml)
 
 SET(SRCS_voro
 ${voro_SOURCE_DIR}/common.cc
@@ -31,21 +23,12 @@ ${voro_SOURCE_DIR}/wall_2d.cc
 ${voro_SOURCE_DIR}/cell_nc_2d.cc
 ${voro_SOURCE_DIR}/ctr_boundary_2d.cc
 ${voro_SOURCE_DIR}/vorowrapper.cpp
+${voro_SOURCE_DIR}/voronoi_plot_item.cpp
 )
 
-SET(LIBS_voro Qt5::Core)
-
-#IF(USEQWT)
-  SET(SRCS_voro ${SRCS_voro} voronoi_plot_item.cpp)
-  SET(LIBS_voro ${LIBS_voro} qwt4pleview)
-  ADD_DEFINITIONS("-DUSEQWT")
-#ENDIF(USEQWT)
-
-message(${SRCS_voro})
-
-ADD_EXECUTABLE(examples ${SRCS_voro} examples.cpp)
-TARGET_LINK_LIBRARIES(examples ${LIBS_voro} Qt5::Gui)
-
-
 ADD_LIBRARY(voro ${SRCS_voro})
-TARGET_LINK_LIBRARIES(voro ${LIBS_voro})
+TARGET_COMPILE_DEFINITIONS(voro PUBLIC USEQWT)
+TARGET_LINK_LIBRARIES(voro PUBLIC Qt::Core Qt::Widgets qwt4pleview)
+
+ADD_EXECUTABLE(examples examples.cpp)
+TARGET_LINK_LIBRARIES(examples voro)

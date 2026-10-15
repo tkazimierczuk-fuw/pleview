@@ -1,6 +1,7 @@
 #include "advancedplot.h"
 #include "qwt_scale_widget.h"
 #include "qwt_scale_engine.h"
+#include "qwt_interval.h"
 
 #include <QtWidgets>
 

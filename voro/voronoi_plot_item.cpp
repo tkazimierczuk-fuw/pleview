@@ -1,6 +1,7 @@
 #include "voronoi_plot_item.h"
 #include "qwt_scale_map.h"
 #include "vorowrapper.h"
+#include <QPainter>
 #include <iostream>
 
 VoronoiPlotItem::VoronoiPlotItem()

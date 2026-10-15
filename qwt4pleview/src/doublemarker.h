@@ -3,6 +3,7 @@
 
 #include <QtGui>
 #include "qwt_plot_item.h"
+#include "qwt_text.h"
 
 class DoubleMarker : public QwtPlotItem
 {

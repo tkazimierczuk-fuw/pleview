@@ -2,6 +2,7 @@
 #include "plotwithmarker.h"
 #include "qwt_scale_div.h"
 #include "qwt_picker_machine.h"
+#include "qwt_scale_map.h"
 
 
 //! A small class that signals the mouse position if Ctrl+Shift is pressed

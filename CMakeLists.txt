@@ -1,30 +1,25 @@
-CMAKE_MINIMUM_REQUIRED (VERSION 3.5)
+CMAKE_MINIMUM_REQUIRED (VERSION 3.16)
 
 PROJECT(pleview)
 
-SET(CMAKE_BUILD_TYPE Release)
-set(CMAKE_CXX_STANDARD 11)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    SET(CMAKE_BUILD_TYPE Release)
+endif()
+set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 SET(CMAKE_AUTOMOC ON)
+SET(CMAKE_AUTORCC ON)
 
-SET(QT_USE_QTXML true)
-SET(QT_USE_QTSVG true)
-FIND_PACKAGE(Qt5Widgets REQUIRED)
-FIND_PACKAGE(Qt5Svg REQUIRED)
-FIND_PACKAGE(Qt5PrintSupport REQUIRED)
-FIND_PACKAGE(Qt5Concurrent REQUIRED)
-FIND_PACKAGE(Qt5Xml REQUIRED)
-FIND_PACKAGE(Qt5OpenGL REQUIRED)
-
-include_directories(${Qt5Widgets_INCLUDE_DIRS})
-include_directories(${Qt5Concurrent_INCLUDE_DIRS})
-include_directories(${Qt5PrintSupport_INCLUDE_DIRS})
-include_directories(${Qt5Svg_INCLUDE_DIRS})
-include_directories(${Qt5Xml_INCLUDE_DIRS})
-include_directories(${Qt5OpenGL_INCLUDE_DIRS})
-
-add_definitions(${Qt5Widgets_DEFINITIONS})
+# Builds against Qt6 if found, otherwise Qt5 (5.15 required).
+# Force a version with -DQT_VERSION_MAJOR=5 or -DQT_VERSION_MAJOR=6.
+if(QT_VERSION_MAJOR)
+    find_package(QT NAMES Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core)
+else()
+    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
+endif()
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg PrintSupport Concurrent Xml)
+message(STATUS "Building against Qt ${QT_VERSION}")
 
 # Boost is located via BOOST_ROOT or CMAKE_PREFIX_PATH given on the command line,
 # e.g. -DBOOST_ROOT=C:/local/boost_1_85_0
@@ -34,8 +29,6 @@ include_directories(${Boost_INCLUDE_DIRS})
 
 INCLUDE_DIRECTORIES(
     ${pleview_SOURCE_DIR}/src
-    ${pleview_SOURCE_DIR}/qwt4pleview/qwt/src
-    ${pleview_SOURCE_DIR}/qwt4pleview/src
     ${pleview_SOURCE_DIR}/muparser/include
     ${pleview_SOURCE_DIR}/zlib/
     ${pleview_SOURCE_DIR}/src/plugins/
@@ -61,7 +54,6 @@ ADD_SUBDIRECTORY(qwt4pleview)
 ADD_SUBDIRECTORY(muparser)
 ADD_SUBDIRECTORY(zlib)
 
-SET(USEQWT ON CACHE BOOL "Enable Qwt support")
 ADD_SUBDIRECTORY(voro)
 
 
@@ -179,10 +171,10 @@ ${pleview_SOURCE_DIR}/src/plugins/zeemanplugin/linleastsq.cpp
 )
 
 
-QT5_ADD_RESOURCES( RC_SRCS  ${pleview_SOURCE_DIR}/img/resources.qrc)
+SET(RC_SRCS ${pleview_SOURCE_DIR}/img/resources.qrc)
 
 ADD_EXECUTABLE(pleview WIN32 ${Pleview_SRCS} ${RC_SRCS} ${pleview_SOURCE_DIR}/img/pleview.rc ${plugin_SRCS})
-TARGET_LINK_LIBRARIES(pleview Qt5::Widgets Qt5::Svg Qt5::PrintSupport Qt5::Concurrent qwt4pleview muparser zlib voro)
+TARGET_LINK_LIBRARIES(pleview Qt::Widgets Qt::Svg Qt::PrintSupport Qt::Concurrent Qt::Xml qwt4pleview muparser zlib voro)
 
 
 #ADD_SUBDIRECTORY(src/plugins)
@@ -211,35 +203,12 @@ IF(UNIX AND NOT APPLE)
 ENDIF(UNIX AND NOT APPLE)
 
 
-GET_TARGET_PROPERTY(QtCore_dll         Qt5::Core         LOCATION)
-GET_TARGET_PROPERTY(QtGui_dll          Qt5::Gui          LOCATION)
-GET_TARGET_PROPERTY(QtWidgets_dll      Qt5::Widgets      LOCATION)
-GET_TARGET_PROPERTY(QtSvg_dll          Qt5::Svg          LOCATION)
-GET_TARGET_PROPERTY(QtPrintSupport_dll Qt5::PrintSupport LOCATION)
-GET_TARGET_PROPERTY(QtOpenGL_dll       Qt5::OpenGL       LOCATION)
-GET_TARGET_PROPERTY(QtXml_dll          Qt5::Xml          LOCATION)
-
 IF(WIN32)
-     INSTALL(FILES
-         ${QtCore_dll} ${QtGui_dll} ${QtWidgets_dll} ${QtSvg_dll} ${QtPrintSupport_dll} ${QtOpenGL_dll} ${QtXml_dll}
-        # ${_qt5Core_install_prefix}/bin/icudt54.dll
-        # ${_qt5Core_install_prefix}/bin/icuin54.dll
-        # ${_qt5Core_install_prefix}/bin/icuuc54.dll
-         DESTINATION .
-     )
-
-
-     GET_TARGET_PROPERTY(QtWindows_plugin   Qt5::QWindowsIntegrationPlugin LOCATION)
-     INSTALL(FILES
-          ${QtWindows_plugin}
-          DESTINATION platforms
-     )
-
-     GET_TARGET_PROPERTY(QSvgIcon_plugin   Qt5::QSvgIconPlugin LOCATION)
-     INSTALL(FILES
-          ${QSvgIcon_plugin}
-          DESTINATION iconengines
-     )
+     # Copy the Qt runtime (DLLs and plugins) next to the installed executable
+     get_target_property(_qmake_executable Qt::qmake IMPORTED_LOCATION)
+     get_filename_component(_qt_bin_dir "${_qmake_executable}" DIRECTORY)
+     find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin_dir}")
+     INSTALL(CODE "execute_process(COMMAND \"${WINDEPLOYQT_EXECUTABLE}\" --release --no-translations --no-system-d3d-compiler --no-opengl-sw \"\${CMAKE_INSTALL_PREFIX}/pleview.exe\")")
 
     # Our path for customization of install procedure
     set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/install" ${CMAKE_MODULE_PATH})

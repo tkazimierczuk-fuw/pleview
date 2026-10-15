@@ -161,6 +161,7 @@ ColorMap & ColorMap::operator=(const ColorMap &other) {
 #include "qwt_scale_widget.h"
 #include "qwt_scale_engine.h"
 #include "qwt_color_map.h"
+#include "qwt_interval.h"
 
 void ColorMap::exportScaleToPng(QString filename) {
     QPixmap pixmap(150, 300);

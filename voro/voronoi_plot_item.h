@@ -3,6 +3,8 @@
 
 #include <memory>
 
+#include <QPolygonF>
+
 #include "qwt_plot_item.h"
 #include "colormap.h"
 
