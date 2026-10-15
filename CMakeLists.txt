@@ -26,8 +26,8 @@ include_directories(${Qt5OpenGL_INCLUDE_DIRS})
 
 add_definitions(${Qt5Widgets_DEFINITIONS})
 
-SET(BOOST_ROOT "C:\\local\\boost_1_85_0\\lib64-msvc-14.3\\cmake\\")
-
+# Boost is located via BOOST_ROOT or CMAKE_PREFIX_PATH given on the command line,
+# e.g. -DBOOST_ROOT=C:/local/boost_1_85_0
 find_package(Boost REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 

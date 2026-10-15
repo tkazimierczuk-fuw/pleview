@@ -46,6 +46,6 @@ git clone https://github.com/tkazimierczuk-fuw/pleview
 5. Select the `Projects` tab and click on the `Open` button
 6. Navigate to where you cloned the repository and select the `CMakeLists.txt` file
 7. Select the appropriate Qt version and let the IDE configure the project
-8. Inside the `CMakeLists.txt` file, provide the path to your Boost installation on line 30
+8. In Qt Creator's CMake settings (or on the `cmake` command line), set `BOOST_ROOT` to your Boost installation, e.g. `-DBOOST_ROOT=C:/boost`
 9. In the bottom left, click on `Debug` and change it to `Release`
 10. Verify that the project builds succesfully, by running it with `Ctrl+R`

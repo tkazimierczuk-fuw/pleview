@@ -131,7 +131,7 @@ void VariableWidget::optionsRequested(const QString &name) {
         double value;
         bool ok;
         QString svalue = QInputDialog::getText(this, "Set value", "Set value for all spectra:",QLineEdit::Normal, "0", &ok);
-        if(!value)
+        if(!ok)
             return;
         value = svalue.toDouble(&ok);
         if(!ok)
