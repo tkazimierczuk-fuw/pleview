@@ -173,6 +173,9 @@ ${pleview_SOURCE_DIR}/src/plugins/zeemanplugin/linleastsq.cpp
 
 SET(RC_SRCS ${pleview_SOURCE_DIR}/img/resources.qrc)
 
+# The resource compiler's dependencies are not scanned, so list the icons explicitly
+SET_SOURCE_FILES_PROPERTIES(${pleview_SOURCE_DIR}/img/pleview.rc PROPERTIES
+    OBJECT_DEPENDS "${pleview_SOURCE_DIR}/img/pleview.ico;${pleview_SOURCE_DIR}/img/pleview_file.ico")
 ADD_EXECUTABLE(pleview WIN32 ${Pleview_SRCS} ${RC_SRCS} ${pleview_SOURCE_DIR}/img/pleview.rc ${plugin_SRCS})
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     # Qt6 defines both UNICODE and _UNICODE; _UNICODE would switch muParser to
