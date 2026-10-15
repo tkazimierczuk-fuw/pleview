@@ -60,10 +60,10 @@ public:
     /**
       * Actual rendering
       */
-    virtual QPixmap render(QRectF area, QSize resultSize);
+    virtual QImage render(QRectF area, QSize resultSize);
 
 signals:
-    void renderedPixmap(const QPixmap &image, const QRectF & area);
+    void renderedImage(const QImage &image, const QRectF & area);
 
 protected:
     void run();
@@ -102,7 +102,6 @@ public:
 
 private slots:
      void updatePixmap(const QImage &image, QRectF area);
-     void updatePixmap(const QPixmap &pixmap, QRectF area);
 
 
 protected:

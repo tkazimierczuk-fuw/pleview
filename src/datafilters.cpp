@@ -128,9 +128,14 @@ int DataFilterManager::rowCount(const QModelIndex & parent) const {
 
 
 void DataFilterManager::fromXml(const QDomNode &node) {
+    typedef FactoryObjectManager<DataFilter, DataFilterFactory> Base;
+
+    // Use the base class add/remove: the overrides in this class start their
+    // own model reset, which must not be nested inside this one.
     beginResetModel();
     blockSignals(true);
-    clear();
+    while(!_objects.isEmpty())
+        Base::remove(_objects.first());
 
     QDomElement child = node.firstChildElement();
     while(!child.isNull()) {
@@ -146,7 +151,7 @@ void DataFilterManager::fromXml(const QDomNode &node) {
           readXmlAttribute(child, "name", &name);
           if(!name.isEmpty() && object->name() != name)
               object->setName(name);
-          this->add(object);
+          Base::add(object);
           delete factory;
       }
       child = child.nextSiblingElement();

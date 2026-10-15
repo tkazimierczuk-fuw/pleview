@@ -84,13 +84,13 @@ void MapItem::MapRenderThread::setData(std::shared_ptr<const GridData2D> data)
     offlineRender();
 }
 
-QPixmap MapItem::MapRenderThread::render(QRectF area, QSize resultSize) {
+QImage MapItem::MapRenderThread::render(QRectF area, QSize resultSize) {
     if(!d_data)
-        return QPixmap();
+        return QImage();
     dataMutex.lock();
-    QPixmap pixmap = d_data->render(area, resultSize, d_colormap);
+    QImage image = d_data->render(area, resultSize, d_colormap);
     dataMutex.unlock();
-    return pixmap;
+    return image;
 }
 
 

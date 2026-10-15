@@ -106,7 +106,7 @@ void CompareOther::init(Engine *engine) {
     _mapItem->setColorMap(engine->colorMap());
     _mapItem->setData(_engine->data());
     connect(_engine, SIGNAL(colorMapChanged(ColorMap)), _mapItem, SLOT(setColorMap(ColorMap)));
-    connect(_engine, SIGNAL(dataChanged(const GridData2D*)), _mapItem, SLOT(setData(const GridData2D*)));
+    connect(_engine, SIGNAL(dataChanged(std::shared_ptr<const GridData2D>)), _mapItem, SLOT(setData(std::shared_ptr<const GridData2D>)));
 }
 
 

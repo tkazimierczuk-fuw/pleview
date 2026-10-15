@@ -89,7 +89,7 @@ public:
     /**
      * Prepare a graphics (map) of given area with given resolution and color scale.
      */
-    QPixmap render(QRectF area, QSize resolution, ColorMap cmap) const;
+    QImage render(QRectF area, QSize resolution, ColorMap cmap) const;
 
 private:   
     //! Function checks if the _x and _y are sorted and if not then re-orders the data. Also caches values like minX and similar.

@@ -92,7 +92,7 @@ XSectionFitter::XSectionFitter()
     connect(_fitForwardButton, SIGNAL(clicked()), mapper, SLOT(map()));
     mapper->setMapping(_fitBackwardButton, 0);
     connect(_fitBackwardButton, SIGNAL(clicked()), mapper, SLOT(map()));
-    connect(mapper, SIGNAL(mapped(int)), this, SLOT(fitMulti(int)));
+    connect(mapper, SIGNAL(mappedInt(int)), this, SLOT(fitMulti(int)));
 
     merger = new SignalMerger();
     connect(&_varPool, SIGNAL(variablesChanged()), merger, SLOT(merge()));
@@ -382,9 +382,12 @@ void XSectionFitter::fitMulti(int forward) {
     if(!_engine)
         return;
 
+    CrossSection xsec = _engine->currentCrossSection();
+    if(xsec.curve[_direction^1].isEmpty()) // no data loaded
+        return;
+
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
 
-    CrossSection xsec = _engine->currentCrossSection();
     if(xsec.curve[_direction^1].last().x() < xsec.curve[_direction^1].first().x())
         forward = !forward;
 

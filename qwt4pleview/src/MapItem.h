@@ -59,7 +59,7 @@ public:
     ~MapRenderThread();
     void setData(std::shared_ptr<const GridData2D> data = nullptr);
 
-    QPixmap render(QRectF area, QSize resultSize) override;
+    QImage render(QRectF area, QSize resultSize) override;
 
 public slots:
     void setColorMap(const ColorMap &colormap);

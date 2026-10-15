@@ -4,7 +4,8 @@
 #include <iostream>
 
 OfflineRenderItem::OfflineRenderItem() {
-     qRegisterMetaType<QPixmap>("QPixmap");
+     qRegisterMetaType<QImage>("QImage");
+     thread = nullptr;
      useOfflineRendering = true;
 }
 
@@ -17,7 +18,7 @@ OfflineRenderItem::~OfflineRenderItem() {
 void OfflineRenderItem::initThread(RenderThread * thread) {
     this->thread = thread;
     thread->start(QThread::LowPriority);
-    connect(thread, SIGNAL(renderedPixmap(QPixmap, QRectF)), this, SLOT(updatePixmap(QPixmap, QRectF)), Qt::QueuedConnection);
+    connect(thread, SIGNAL(renderedImage(QImage, QRectF)), this, SLOT(updatePixmap(QImage, QRectF)), Qt::QueuedConnection);
 }
 
 
@@ -41,7 +42,7 @@ void OfflineRenderItem::draw(QPainter *painter, const QwtScaleMap &xMap,
     QPixmap pixmap;
 
     if(!useOfflineRendering) {
-        pixmap = thread->render(nextArea, nextSize);
+        pixmap = QPixmap::fromImage(thread->render(nextArea, nextSize));
     } else {
         pixmap = chooseBestPixmap(&nextArea, nextSize);
     }
@@ -112,13 +113,6 @@ void OfflineRenderItem::updatePixmap(const QImage &image, QRectF area) {
 }
 
 
-void OfflineRenderItem::updatePixmap(const QPixmap &pixmap, QRectF area) {
-    cache.insert(QPair<QRectF, QSize>(area, pixmap.size()), new QPixmap(pixmap));
-    if(plot() != 0)
-        plot()->replot();
-}
-
-
 
 RenderThread::RenderThread(QObject *parent)
     : QThread(parent)
@@ -167,10 +161,10 @@ void RenderThread::offlineRender() {
 }
 
 
-QPixmap RenderThread::render(QRectF area, QSize resultSize) {
-    QPixmap pixmap(resultSize);
-    pixmap.fill();
-    return pixmap;
+QImage RenderThread::render(QRectF area, QSize resultSize) {
+    QImage image(resultSize, QImage::Format_ARGB32);
+    image.fill(Qt::white);
+    return image;
 }
 
 
@@ -189,14 +183,15 @@ void RenderThread::run()
         abort = false;
         mutex.unlock();
 
-        QPixmap pixmap = render(area, resultSize);
+        // QPixmap may only be used in the GUI thread, so the worker produces a QImage
+        QImage image = render(area, resultSize);
 
         if (halt)
             return;
 
         mutex.lock();
-        if(!pixmap.isNull() && !abort) {
-            emit renderedPixmap(pixmap, area);
+        if(!image.isNull() && !abort) {
+            emit renderedImage(image, area);
         }
         // mutex stays locked when stepping to the next iteration
     }

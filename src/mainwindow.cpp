@@ -62,7 +62,6 @@ MainWindow::MainWindow(Engine * model) : engine(model) {
     connect(engine, SIGNAL(crossSectionChanged(int,double,double,double)), mapPlot, SLOT(setMarker(int,double,double,double)));
     connect(mapPlot, SIGNAL(markerMoved(int,double)), engine, SLOT(setCrossSection(int,double)));
     connect(engine, SIGNAL(dataChanged(std::shared_ptr<const GridData2D>)), mapPlot, SLOT(setData(std::shared_ptr<const GridData2D>)));
-    connect(engine->transformManager, SIGNAL(dataChanged(std::shared_ptr<const GridData2D> data)), mapPlot, SLOT(setData(std::shared_ptr<const GridData2D> data)));
     connect(engine, SIGNAL(colorMapChanged(ColorMap)), mapPlot, SLOT(setColor(ColorMap)));
     connect(engine->pluginManager, SIGNAL(addonAdded(PlotAddon*)), mapPlot, SLOT(attachPlugin(PlotAddon*)));
 
@@ -249,7 +248,7 @@ void MainWindow::createActions() {
         connect(action, SIGNAL(triggered()), mapper, SLOT(map()));
         actionImport.append(action);
     }
-    connect(mapper, SIGNAL(mapped(int)), this, SLOT(import(int)));
+    connect(mapper, SIGNAL(mappedInt(int)), this, SLOT(import(int)));
 
     actionPrint = new QAction(QIcon(":/icons/actions/fileprint.svg"), "Print map", this);   
 }

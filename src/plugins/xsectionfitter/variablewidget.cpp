@@ -8,8 +8,8 @@
 VariableWidget::VariableWidget(VariablePool * varPool, QWidget * parent) : QFrame(parent), varPool(varPool) {
     _layout = new QGridLayout();
     this->setLayout(_layout);
-    connect(&_optionMapper, SIGNAL(mapped(QString)), this, SLOT(optionsRequested(QString)));
-    connect(&_editMapper, SIGNAL(mapped(QString)), this, SLOT(editingFinished(QString)));
+    connect(&_optionMapper, SIGNAL(mappedString(QString)), this, SLOT(optionsRequested(QString)));
+    connect(&_editMapper, SIGNAL(mappedString(QString)), this, SLOT(editingFinished(QString)));
     updateVariables();
 
     SignalMerger *valueMerger = new SignalMerger(this), *variableMerger = new SignalMerger(this);

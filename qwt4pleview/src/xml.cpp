@@ -122,6 +122,8 @@ bool readXmlAttribute(QXmlStreamReader * reader, const QString &name, bool * des
             *destination = true;
         else if(str.toLower() == "false")
             *destination = false;
+        else
+            return false;
         return true;
     }
     else return false;
@@ -247,6 +249,8 @@ bool readXmlAttribute(const QDomNode &node, const QString &name, bool * destinat
             *destination = true;
         else if(str.toLower() == "false")
             *destination = false;
+        else
+            return false;
         return true;
     }
     else return false;

@@ -54,7 +54,7 @@ std::unique_ptr<GridData2D> HamamatsuImgImport::read(QIODevice * device, bool in
     int dataLength = bytesPerPixel * ccdWidth * ccdHeight;
 
 
-    QString comment = device->read(commentSize);
+    QByteArray comment = device->read(commentSize); // compare byte counts, not decoded characters
     if(comment.size() < commentSize || device->bytesAvailable() < dataLength) {
         Pleview::log()->warning("Error reading IMG file - data too short");
         return 0;
@@ -97,7 +97,6 @@ std::unique_ptr<GridData2D> HamamatsuImgImport::read(QIODevice * device, bool in
 
     QVector<float> axisBuf;
     axisBuf.resize(ccdWidth + ccdHeight);
-    Pleview::log()->warning(QString("pozycja: %1 ,  nastepny znak: %2").arg(device->pos()).arg((int) device->peek(1).at(0)));
 
     if(device->read((char*) axisBuf.data(), 4*(ccdWidth+ccdHeight)) < 4*(ccdWidth+ccdHeight)) {
         for(int i = 0; i < ccdWidth; i++)

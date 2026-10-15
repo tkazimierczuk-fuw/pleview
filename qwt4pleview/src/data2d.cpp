@@ -396,9 +396,9 @@ double GridData2D::sumInIndexRange(int firstx, int lastx, int firsty, int lasty)
 }
 
 
-QPixmap GridData2D::render(QRectF area, QSize resolution, ColorMap cmap) const {
+QImage GridData2D::render(QRectF area, QSize resolution, ColorMap cmap) const {
     if(_x.isEmpty() || _y.isEmpty() || resolution.isEmpty())
-        return QPixmap();
+        return QImage();
 
     int width = resolution.width();
     int height = resolution.height();
@@ -419,7 +419,7 @@ QPixmap GridData2D::render(QRectF area, QSize resolution, ColorMap cmap) const {
         }
 
     QImage im((uchar*) imdata.data(), width, height, QImage::Format_ARGB32);
-    return QPixmap::fromImage(im);
+    return im.copy(); // im only wraps imdata, which goes out of scope
 }
 
 
