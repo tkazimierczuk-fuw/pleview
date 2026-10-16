@@ -98,6 +98,8 @@ XSectionFitter::XSectionFitter()
     connect(&_varPool, SIGNAL(variablesChanged()), merger, SLOT(merge()));
     connect(&_varPool, SIGNAL(currentValuesChanged()), merger, SLOT(merge()));
     connect(merger, SIGNAL(merged()), this, SLOT(recalculateCurve()));
+    connect(_funcEdit, SIGNAL(expressionEdited(QString)), this, SLOT(removeUnusedVariables()));
+    connect(_rangeEdit, SIGNAL(expressionEdited(QString)), this, SLOT(removeUnusedVariables()));
     connect(_funcEdit, SIGNAL(expressionEdited(QString)), merger, SLOT(merge()));
     connect(_rangeEdit, SIGNAL(expressionEdited(QString)), merger, SLOT(merge()));
 }
@@ -262,6 +264,8 @@ void XSectionFitter::unserializeFromXml(QXmlStreamReader *reader) {
         }
     }
 
+    removeUnusedVariables(); // projects saved by older versions may contain stale variables
+
     blockSignals(sigblocked);
 }
 
@@ -321,6 +325,40 @@ double * XSectionFitter::addVariable(const QString &name) {
     _varAddr.insert(name, addr);
     _range.DefineVar(name.toStdString(), addr);
     return addr;
+}
+
+
+void XSectionFitter::removeUnusedVariables() {
+    QSet<QString> used;
+    try {
+        const mu::Parser * parsers[] = { &_func, &_range };
+        for(const mu::Parser * parser : parsers) {
+            const mu::varmap_type & vars = parser->GetUsedVar();
+            for(mu::varmap_type::const_iterator it = vars.begin(); it != vars.end(); ++it)
+                used.insert(QString::fromStdString(it->first));
+        }
+    }
+    catch (mu::Parser::exception_type &) {
+        return; // an expression is invalid; keep the variables until it is corrected
+    }
+
+    bool removed = false;
+    foreach(QString name, _varAddr.keys()) {
+        if(name == "x" || name == "y" || used.contains(name))
+            continue;
+
+        _func.RemoveVar(name.toStdString());
+        _range.RemoveVar(name.toStdString());
+        delete _varAddr.take(name);
+
+        for(int i = _varPool.size() - 1; i >= 0; i--)
+            if(_varPool[i].name == name)
+                _varPool.removeAt(i);
+        removed = true;
+    }
+
+    if(removed)
+        emit _varPool.variablesChanged();
 }
 
 

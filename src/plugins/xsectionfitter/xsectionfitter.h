@@ -83,6 +83,9 @@ private slots:
     //! Sets direction according to the state of plugin's UI
     void setDirection();
 
+    //! Drop fit variables used neither in the function nor in the range filter
+    void removeUnusedVariables();
+
 private:
     double fit(const QVector<Point3D> &experimentalData);
     QVector<Point3D> filteredData();
