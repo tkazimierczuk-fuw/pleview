@@ -395,7 +395,8 @@ double XSectionFitter::fit(const QVector<Point3D> &data) {
 
     QMap<QString, double *> _freeVarAddr;
     foreach(QString key, _varAddr.keys()) {
-        if(!_varPool.variable(key).fixed)
+        // x and y are not in the pool; the fitter needs them to substitute data point coordinates
+        if(key == "x" || key == "y" || !_varPool.variable(key).fixed)
             _freeVarAddr[key] = _varAddr[key];
     }
 
