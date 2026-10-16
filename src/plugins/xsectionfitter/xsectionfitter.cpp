@@ -293,8 +293,11 @@ void XSectionFitter::unserializeAttribute(const QXmlStreamAttribute &attribute) 
     else if (attribute.name() == "direction") {
         for(int i = 0; i < 2; i++) {
             Pleview::Direction dir = (Pleview::Direction) i;
-            if(attribute.value().compare(QString(Pleview::directionString(dir)), Qt::CaseInsensitive))
+            if(attribute.value().compare(QString(Pleview::directionString(dir)), Qt::CaseInsensitive) == 0) {
                 _direction = dir;
+                // reflect it in the UI; setDirection() sees no change, so variables are left alone
+                (dir == Pleview::Y ? _xDirectionRadio : _yDirectionRadio)->setChecked(true);
+            }
         }
     }
 }
