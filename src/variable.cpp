@@ -72,7 +72,7 @@ void Variable::unserializeAttribute(const QXmlStreamAttribute &attribute) {
         QString typeString = attribute.value().toString();
         if(typeString == "row")
             type = Row;
-        else if (typeString == "col")
+        else if (typeString == "column" || typeString == "col") // serializeAttributes() writes "column"
             type = Col;
         else if (typeString == "value")
             type = Value;

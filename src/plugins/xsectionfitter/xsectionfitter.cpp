@@ -254,7 +254,8 @@ void XSectionFitter::unserializeFromXml(QXmlStreamReader *reader) {
 
     for(int i = 0; i < _varPool.size(); i++) {
         QString name = _varPool[i].name;
-        _varPool[i].type = Variable::Col;
+        // one value per spectrum: per row when fitting f(x), per column when fitting f(y)
+        _varPool[i].type = (_direction == Pleview::Y) ? Variable::Col : Variable::Row;
         if(!name.isEmpty() && !_varAddr.contains(name)) {
             double * addr = new double(0);
             *addr = _varPool.currentValues().value(name);
