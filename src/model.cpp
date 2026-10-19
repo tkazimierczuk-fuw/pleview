@@ -41,14 +41,17 @@ void CrossSection::reset() {
 void readXmlSettings(QSettings * settings, Model * obj, const QString & key) {
     QByteArray header("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n");
     QByteArray compressedArray = settings->value(key, "").toByteArray();
-    QByteArray uncompressedArray = header + qUncompress(compressedArray);
+    if(compressedArray.isEmpty())
+        return; // nothing stored yet (first run): keep the object's defaults
+    QByteArray xml = qUncompress(compressedArray);
+    if(xml.isEmpty())
+        return; // unreadable setting: keep the defaults
+    QByteArray uncompressedArray = header + xml;
 
-    if(!uncompressedArray.isEmpty()) {
-        QXmlStreamReader reader(uncompressedArray);
-        reader.readNext();
-        reader.readNext();
-        obj->unserializeFromXml(&reader);
-    }
+    QXmlStreamReader reader(uncompressedArray);
+    reader.readNext();
+    reader.readNext();
+    obj->unserializeFromXml(&reader);
 }
 
 
