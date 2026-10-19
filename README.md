@@ -1,5 +1,9 @@
 # Setup guide
 
+The sections below describe the build on Windows. See [Linux](#linux) and [macOS](#macos)
+for the other platforms. Every push is also built on all three by GitHub Actions
+(`.github/workflows/build.yml`), which publishes the packages as workflow artifacts.
+
 ## Qt Framework
 
 1. Navigate to the [Qt download page](https://www.qt.io/download)
@@ -79,3 +83,70 @@ together with the MSVC runtime and, if enabled, `hdf5.dll` and its compression l
 
 CMake uses Qt6 if it can find it and falls back to Qt5 otherwise. To choose explicitly, add
 `-DQT_VERSION_MAJOR=5` or `-DQT_VERSION_MAJOR=6` (and point `CMAKE_PREFIX_PATH` at that Qt).
+
+To build the installer (NSIS) and a portable zip, run `cpack` in the build directory
+(or `cmake --build build --target package`).
+
+## Linux
+
+Tested on Ubuntu 22.04 with Qt 6.2; Qt 5.15 works too. Install the dependencies:
+
+```
+sudo apt install cmake ninja-build g++ qt6-base-dev libqt6svg6-dev qt6-qpa-plugins libgl-dev libboost-dev libhdf5-dev zlib1g-dev
+```
+
+(`libhdf5-dev` is optional, see [HDF5](#hdf5-optional).) On other distributions install the
+corresponding packages: Qt 6 (or 5.15) with the Svg module, Boost headers, zlib and HDF5.
+Then build and install:
+
+```
+cmake -S pleview -B build -G Ninja
+cmake --build build
+sudo cmake --install build
+```
+
+This installs `pleview` to `/usr/local/bin` together with a desktop entry and an icon
+(choose another location with `--prefix`). Alternatively build a package and install it with
+the package manager:
+
+```
+cd build
+cpack -G DEB
+sudo apt install ./pleview_0.20.0_amd64.deb
+```
+
+`cpack -G RPM` builds an RPM package (needs `rpmbuild`).
+
+## macOS
+
+Install the Xcode command line tools (`xcode-select --install`) and the dependencies from
+[Homebrew](https://brew.sh):
+
+```
+brew install qt boost hdf5 cmake ninja
+```
+
+Then build:
+
+```
+cmake -S pleview -B build -G Ninja -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DHDF5_ROOT="$(brew --prefix hdf5)"
+cmake --build build
+```
+
+This produces the application bundle `build/PLEview.app`, which still uses the Qt and HDF5
+libraries of Homebrew. To get a self-contained bundle, install it:
+
+```
+cmake --install build --prefix ~/Applications
+```
+
+The install step copies Qt and the other libraries into the bundle with `macdeployqt` and
+signs it ad hoc. `cpack` in the build directory creates a disk image (`.dmg`) with the
+same bundle. The bundle is not notarized, so on first start macOS refuses to open it:
+right-click it in Finder, choose Open, and confirm.
+
+## Testing without a display
+
+`pleview --convert <input> <output.plvz>` imports a data file and saves it as a project
+without user interaction. With `QT_QPA_PLATFORM=offscreen` it runs without a display;
+`.github/scripts/smoke_test.py` uses it to check a build.
