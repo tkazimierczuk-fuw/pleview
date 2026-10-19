@@ -45,7 +45,6 @@ endif()
 INCLUDE_DIRECTORIES(
     ${pleview_SOURCE_DIR}/src
     ${pleview_SOURCE_DIR}/muparser/include
-    ${pleview_SOURCE_DIR}/zlib/
     ${pleview_SOURCE_DIR}/src/plugins/
     ${pleview_SOURCE_DIR}/voro
 ${pleview_SOURCE_DIR}/src/plugins/zeemanplugin
@@ -67,7 +66,19 @@ ${pleview_SOURCE_DIR}/src/plugins/foldfilter
 
 ADD_SUBDIRECTORY(qwt4pleview)
 ADD_SUBDIRECTORY(muparser)
-ADD_SUBDIRECTORY(zlib)
+
+if(WIN32)
+    # Windows has no system zlib: use the bundled copy
+    ADD_SUBDIRECTORY(zlib)
+    INCLUDE_DIRECTORIES(${pleview_SOURCE_DIR}/zlib/)
+    SET(PLEVIEW_ZLIB zlib)
+else()
+    # Use the system zlib. A statically linked copy would, on Linux, also
+    # replace the zlib functions used by system libraries such as libpng
+    # (ELF symbol interposition), breaking PNG loading.
+    find_package(ZLIB REQUIRED)
+    SET(PLEVIEW_ZLIB ZLIB::ZLIB)
+endif()
 
 ADD_SUBDIRECTORY(voro)
 
@@ -198,7 +209,7 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     qt_disable_unicode_defines(pleview)
     target_compile_definitions(pleview PRIVATE UNICODE)
 endif()
-TARGET_LINK_LIBRARIES(pleview Qt::Widgets Qt::Svg Qt::PrintSupport Qt::Concurrent Qt::Xml qwt4pleview muparser zlib voro)
+TARGET_LINK_LIBRARIES(pleview Qt::Widgets Qt::Svg Qt::PrintSupport Qt::Concurrent Qt::Xml qwt4pleview muparser ${PLEVIEW_ZLIB} voro)
 if(PLEVIEW_WITH_HDF5 AND HDF5_FOUND)
     target_sources(pleview PRIVATE ${pleview_SOURCE_DIR}/src/dataimport_hdf5.cpp)
     target_include_directories(pleview PRIVATE ${HDF5_C_INCLUDE_DIRS} ${HDF5_INCLUDE_DIRS})
