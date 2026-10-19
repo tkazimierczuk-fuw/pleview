@@ -184,17 +184,60 @@ std::unique_ptr<GridData2D> Hdf5Import::read(QIODevice *device, bool interactive
         return nullptr;
     }
 
+    // z is required; x and y are optional and default to indices 0, 1, 2, ...
+    const bool hasX = H5Lexists(file.id, "x", H5P_DEFAULT) > 0;
+    const bool hasY = H5Lexists(file.id, "y", H5P_DEFAULT) > 0;
+
     QVector<double> xs, ys, zs;
     QVector<hsize_t> xdims, ydims, zdims;
-    if(!readDataset(file.id, "x", &xs, &xdims)
-            || !readDataset(file.id, "y", &ys, &ydims)
-            || !readDataset(file.id, "z", &zs, &zdims))
+    if(!readDataset(file.id, "z", &zs, &zdims)
+            || (hasX && (!readDataset(file.id, "x", &xs, &xdims) || !reduceToVector("x", &xs, xdims)))
+            || (hasY && (!readDataset(file.id, "y", &ys, &ydims) || !reduceToVector("y", &ys, ydims))))
         return nullptr;
 
-    if(!reduceToVector("x", &xs, xdims) || !reduceToVector("y", &ys, ydims))
-        return nullptr;
+    qint64 nx = hasX ? xs.size() : -1, ny = hasY ? ys.size() : -1;
+    if(!hasX || !hasY) {
+        // take the missing size from the shape of z
+        if(zdims.size() == 2) {
+            const qint64 d0 = zdims[0], d1 = zdims[1];
+            if(!hasX && !hasY) {
+                ny = d0; nx = d1; // (ny, nx), as for 2D data in general
+            }
+            else if(!hasX)
+                nx = (ny == d0) ? d1 : (ny == d1) ? d0 : -1;
+            else
+                ny = (nx == d1) ? d0 : (nx == d0) ? d1 : -1;
+        }
+        else {
+            const qint64 total = zs.size();
+            if(!hasX && !hasY) {
+                ny = 1; nx = total; // a single spectrum
+            }
+            else if(!hasX)
+                nx = (total % ny == 0) ? total / ny : -1;
+            else
+                ny = (total % nx == 0) ? total / nx : -1;
+        }
 
-    const qint64 nx = xs.size(), ny = ys.size();
+        if(nx <= 0 || ny <= 0) {
+            Pleview::log()->warning(QString("HDF5 dataset \"z\" has shape %1, which does not match %2 %3 values")
+                                    .arg(shapeString(zdims)).arg(hasX ? xs.size() : ys.size()).arg(hasX ? "x" : "y"));
+            return nullptr;
+        }
+
+        if(!hasX) {
+            xs.resize(nx);
+            for(qint64 i = 0; i < nx; i++)
+                xs[i] = i;
+            Pleview::log()->info(QString("HDF5 file has no dataset \"x\"; using indices 0..%1").arg(nx - 1));
+        }
+        if(!hasY) {
+            ys.resize(ny);
+            for(qint64 i = 0; i < ny; i++)
+                ys[i] = i;
+            Pleview::log()->info(QString("HDF5 file has no dataset \"y\"; using indices 0..%1").arg(ny - 1));
+        }
+    }
 
     if(zdims.size() == 2 && zdims[0] == hsize_t(ny) && zdims[1] == hsize_t(nx)) {
         // z[iy][ix]: already the layout used by GridData2D
