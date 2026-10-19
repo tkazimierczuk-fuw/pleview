@@ -137,7 +137,7 @@ void CompareOther::serializeAttributes(QXmlStreamWriter *writer) const {
 
 
 void CompareOther::unserializeComponent(QXmlStreamReader *reader) {
-    if(reader->name() == "data") {
+    if(reader->name() == QLatin1String("data")) {
         std::shared_ptr<GridData2D> data = std::make_shared<GridData2D>();
         data->unserializeFromXml(reader);
         _other->setData(data);
@@ -150,17 +150,17 @@ void CompareOther::unserializeComponent(QXmlStreamReader *reader) {
 
 //! @see Xml::unserializeAttribute()
 void CompareOther::unserializeAttribute(const QXmlStreamAttribute &attribute) {
-    if(attribute.name() == "override") {
+    if(attribute.name() == QLatin1String("override")) {
         bool ok = false;
         readXmlAttribute(attribute, &ok);
         _mapCheckBox->setChecked(ok);
 
     }
-    else if (attribute.name() == "color1") {
+    else if (attribute.name() == QLatin1String("color1")) {
         QColor color(attribute.value().toString());
         _colorButton1->setColor(color);
     }
-    else if (attribute.name() == "color2") {
+    else if (attribute.name() == QLatin1String("color2")) {
         QColor color(attribute.value().toString());
         _colorButton2->setColor(color);
     }

@@ -273,7 +273,7 @@ void Engine::readXml(QIODevice *device, Contents contents) {
 
     QXmlStreamReader reader(device);
 
-    while(!reader.atEnd() && (!reader.isStartElement() || reader.name() != "pleview"))
+    while(!reader.atEnd() && (!reader.isStartElement() || reader.name() != QLatin1String("pleview")))
     {
         if(reader.hasError())
             return; // error
@@ -288,25 +288,25 @@ void Engine::readXml(QIODevice *device, Contents contents) {
 
     while(!reader.atEnd() && !reader.isEndElement()) {
         if(reader.isStartElement()) {
-            if(reader.name() == "xAxis" && (contents & ExpData))
+            if(reader.name() == QLatin1String("xAxis") && (contents & ExpData))
                 _axisConfig[X].unserializeFromXml(&reader);
-            else if (reader.name() == "yAxis" && (contents & ExpData))
+            else if (reader.name() == QLatin1String("yAxis") && (contents & ExpData))
                 _axisConfig[Y].unserializeFromXml(&reader);
-            else if (reader.name() == "marker" && (contents & ExpData)) {
+            else if (reader.name() == QLatin1String("marker") && (contents & ExpData)) {
                 readXmlAttribute(&reader, "x", &(xsec.n[X]));
                 readXmlAttribute(&reader, "y", &(xsec.n[Y]));
                 seekEndElement(&reader);
             }
-            else if (reader.name() == "data" && (contents & ExpData))
+            else if (reader.name() == QLatin1String("data") && (contents & ExpData))
                 original->unserializeFromXml(&reader);
-            else if (reader.name() == "colormap" && (contents & ExpData)) {
+            else if (reader.name() == QLatin1String("colormap") && (contents & ExpData)) {
                 _colorMap.unserializeFromXml(&reader);
                 emit(colorMapChanged(_colorMap));
             }
-            else if (reader.name() == "plugins" && (contents & Addons))
+            else if (reader.name() == QLatin1String("plugins") && (contents & Addons))
                 pluginManager->unserializeFromXml(&reader);
                 // TODO: emit
-            else if (reader.name() == "datafilters" && (contents & Transformations)) {
+            else if (reader.name() == QLatin1String("datafilters") && (contents & Transformations)) {
                 transformManager->unserializeFromXml(&reader);
             }
             else
@@ -344,7 +344,7 @@ void Engine::prepareData() {
 
 void translateExceptLastToken(QXmlStreamWriter * writer, QIODevice * device) {
     QXmlStreamReader reader(device);
-    while(!reader.atEnd() && !(reader.tokenType() == QXmlStreamReader::EndElement && reader.name() == "svg")) {
+    while(!reader.atEnd() && !(reader.tokenType() == QXmlStreamReader::EndElement && reader.name() == QLatin1String("svg"))) {
         writer->writeCurrentToken(reader);
         reader.readNext();
     }

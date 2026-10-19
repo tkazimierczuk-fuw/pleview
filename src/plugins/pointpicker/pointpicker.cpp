@@ -27,7 +27,7 @@ void PointPicker::serializeComponents(QXmlStreamWriter * writer) const {
 
 //! @see Xml::unserializeComponent()
 void PointPicker::unserializeComponent(QXmlStreamReader *reader) {
-    if(reader->name() == "text")
+    if(reader->name() == QLatin1String("text"))
         pickedPoints->setPlainText(reader->readElementText(QXmlStreamReader::SkipChildElements));
     else
         PlotAddon::unserializeComponent(reader);

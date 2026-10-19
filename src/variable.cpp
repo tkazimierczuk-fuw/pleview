@@ -68,7 +68,7 @@ void Variable::unserializeFromXml(QXmlStreamReader * reader) {
 
 
 void Variable::unserializeAttribute(const QXmlStreamAttribute &attribute) {
-    if(attribute.name() == "type") {  // TODO: check this section
+    if(attribute.name() == QLatin1String("type")) {  // TODO: check this section
         QString typeString = attribute.value().toString();
         if(typeString == "row")
             type = Row;
@@ -79,11 +79,11 @@ void Variable::unserializeAttribute(const QXmlStreamAttribute &attribute) {
         else if (!typeString.isEmpty())
             type = None;
     }
-    else if(attribute.name() == "fixed") {
+    else if(attribute.name() == QLatin1String("fixed")) {
         if(attribute.value().compare(QString("true"), Qt::CaseInsensitive) == 0)
             fixed = true;
     }
-    else if (attribute.name() == "name") {
+    else if (attribute.name() == QLatin1String("name")) {
         name = attribute.value().toString().trimmed();
         if(name.isEmpty())
             name = "noname";
@@ -93,7 +93,7 @@ void Variable::unserializeAttribute(const QXmlStreamAttribute &attribute) {
 
 
 void Variable::unserializeComponent(QXmlStreamReader *reader) {
-    if(reader->name() == "v") {
+    if(reader->name() == QLatin1String("v")) {
         errors.append(reader->attributes().value("err").toString().toDouble());
         QString text = reader->readElementText();
         values.append(text.toDouble());
@@ -242,7 +242,7 @@ void VariablePool::unserializeFromXml(QXmlStreamReader *reader) {
 
 
 void VariablePool::unserializeComponent(QXmlStreamReader *reader) {
-    if(reader->name() == "variable") {
+    if(reader->name() == QLatin1String("variable")) {
         Variable var;
         var.unserializeFromXml(reader);
 

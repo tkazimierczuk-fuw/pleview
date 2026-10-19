@@ -107,7 +107,7 @@ void QDPlugin::unserializeComponent(QXmlStreamReader *reader) {
 
 //! @see Xml::unserializeAttribute()
 void QDPlugin::unserializeAttribute(const QXmlStreamAttribute &attribute) {
-    if(attribute.name() == "width") {
+    if(attribute.name() == QLatin1String("width")) {
         widthEdit->setText(attribute.value().toString());
     }
 }

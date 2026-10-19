@@ -104,7 +104,7 @@ void Differentiate::unserializeFromXml(QXmlStreamReader *reader) {
 
 
 void Differentiate::unserializeAttribute(const QXmlStreamAttribute &attribute) {
-    if(attribute.name() == "direction") {
+    if(attribute.name() == QLatin1String("direction")) {
         if(attribute.value().compare(QString("vertical"),Qt::CaseInsensitive) == 0)
             _direction = 1; // see createControlWidget()
         else if(attribute.value().compare(QString("horizontal"),Qt::CaseInsensitive) == 0)
@@ -118,7 +118,7 @@ void Differentiate::unserializeAttribute(const QXmlStreamAttribute &attribute) {
 
 
 void Differentiate::unserializeComponent(QXmlStreamReader *reader) {
-    if(reader->name() == "ingredient") {
+    if(reader->name() == QLatin1String("ingredient")) {
         int offset = 0;
         readXmlAttribute(reader, "offset", &offset);
         double factor = 0;

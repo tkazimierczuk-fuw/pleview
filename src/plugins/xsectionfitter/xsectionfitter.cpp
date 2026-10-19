@@ -273,7 +273,7 @@ void XSectionFitter::unserializeFromXml(QXmlStreamReader *reader) {
 
 //! @see Xml::unserializeComponent()
 void XSectionFitter::unserializeComponent(QXmlStreamReader *reader) {
-    if(reader->name() == "variables")
+    if(reader->name() == QLatin1String("variables"))
         _varPool.unserializeFromXml(reader);
     else
         PlotAddon::unserializeComponent(reader);
@@ -281,17 +281,17 @@ void XSectionFitter::unserializeComponent(QXmlStreamReader *reader) {
 
 //! @see Xml::unserializeAttribute()
 void XSectionFitter::unserializeAttribute(const QXmlStreamAttribute &attribute) {
-    if(attribute.name() == "function") {
+    if(attribute.name() == QLatin1String("function")) {
         QString expr = attribute.value().toString();
         if(!expr.isEmpty())
             _funcEdit->setText(expr);
     }
-    else if (attribute.name() == "range") {
+    else if (attribute.name() == QLatin1String("range")) {
         QString expr = attribute.value().toString();
         if(!expr.isEmpty())
             _rangeEdit->setText(expr);
     }
-    else if (attribute.name() == "direction") {
+    else if (attribute.name() == QLatin1String("direction")) {
         for(int i = 0; i < 2; i++) {
             Pleview::Direction dir = (Pleview::Direction) i;
             if(attribute.value().compare(QString(Pleview::directionString(dir)), Qt::CaseInsensitive) == 0) {

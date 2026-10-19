@@ -99,19 +99,19 @@ void PeakFinder::serializeToXml(QXmlStreamWriter *writer, const QString &tagName
 
 //! @see Xml::unserializeAttribute()
 void PeakFinder::unserializeAttribute(const QXmlStreamAttribute &attribute) {
-    if(attribute.name() == "window") {
+    if(attribute.name() == QLatin1String("window")) {
         bool ok;
         int newWindow = attribute.value().toString().toInt(&ok);
         if(ok)
             setWindowWidth(newWindow);
     }
-    else if (attribute.name() == "minarea") {
+    else if (attribute.name() == QLatin1String("minarea")) {
         bool ok;
         double newMinArea = attribute.value().toString().toDouble(&ok);
         if(ok)
             setMinArea(newMinArea);
     }
-    else if (attribute.name() == "direction") {
+    else if (attribute.name() == QLatin1String("direction")) {
         for(int i = 0; i < 2; i++) {
             Pleview::Direction dir = (Pleview::Direction) i;
             if(attribute.value().compare(QString(Pleview::directionString(dir)), Qt::CaseInsensitive))

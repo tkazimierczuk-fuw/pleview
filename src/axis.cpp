@@ -92,17 +92,17 @@ void AxisConfiguration::serializeAttributes(QXmlStreamWriter * writer) const {
 
 
 void AxisConfiguration::unserializeAttribute(const QXmlStreamAttribute &attribute) {
-    if(attribute.name() == "type") {
+    if(attribute.name() == QLatin1String("type")) {
         QString typeString = attribute.value().toString();
         if(typeString == "fromfile")
             _type = FromFile;
         else if (typeString == "natural")
             _type = Natural;
     }
-    else if(attribute.name() == "transform") {
+    else if(attribute.name() == QLatin1String("transform")) {
         _useTransform = (attribute.value().toString().toLower() == "true");
     }
-    else if(attribute.name() == "expression") {
+    else if(attribute.name() == QLatin1String("expression")) {
         QString expressionString = attribute.value().toString();
         if(!expressionString.isEmpty())
             _transform.SetExpr(expressionString.toStdString());
