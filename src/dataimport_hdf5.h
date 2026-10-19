@@ -14,6 +14,10 @@
  *         pcolormesh), a 2D dataset of shape (nx, ny), or a flat dataset
  *         of nx*ny values with x varying fastest.
  * For a square grid (nx == ny), shape (ny, nx) is assumed.
+ *
+ * "x" and "y" may also be 2D datasets that repeat one vector along rows or
+ * columns, as produced by software that extends all three datasets during
+ * a measurement; the repeated vector is then used.
  */
 class Hdf5Import : public ImportFormat {
 public:

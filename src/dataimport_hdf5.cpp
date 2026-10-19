@@ -95,6 +95,66 @@ QString shapeString(const QVector<hsize_t> &dims) {
     return "(" + parts.join(", ") + ")";
 }
 
+
+/**
+ * Coordinates may be stored as a 2D dataset that repeats one 1D vector, e.g.
+ * when the measurement software extends x, y and z row by row. Detect along
+ * which axis the vector is repeated and replace the values by that vector.
+ * Shapes like (n, 1) are treated as 1D. Returns false (and logs why) if the
+ * dataset is not a repeated vector.
+ */
+bool reduceToVector(const char * name, QVector<double> * values, const QVector<hsize_t> &dims) {
+    if(dims.size() < 2)
+        return true;
+    if(dims.size() > 2) {
+        Pleview::log()->warning(QString("HDF5 dataset \"%1\" has %2 dimensions; coordinates must be 1D or 2D")
+                                .arg(name).arg(dims.size()));
+        return false;
+    }
+
+    const qint64 rows = dims[0], cols = dims[1];
+    if(rows == 1 || cols == 1)
+        return true;
+
+    const QVector<double> &v = *values;
+    double maxAbs = 0;
+    foreach(double d, v)
+        maxAbs = qMax(maxAbs, qAbs(d));
+    const double tolerance = 1e-6 * maxAbs; // absorbs rounding, not real differences
+
+    // repeated rows: v[r][c] == v[0][c]
+    double rowDeviation = 0;
+    for(qint64 r = 1; r < rows; r++)
+        for(qint64 c = 0; c < cols; c++)
+            rowDeviation = qMax(rowDeviation, qAbs(v[r * cols + c] - v[c]));
+    if(rowDeviation <= tolerance) {
+        values->resize(cols);
+        Pleview::log()->info(QString("HDF5 dataset \"%1\" of shape %2 repeats one row; using it as %3 values")
+                             .arg(name).arg(shapeString(dims)).arg(cols));
+        return true;
+    }
+
+    // repeated columns: v[r][c] == v[r][0]
+    double colDeviation = 0;
+    for(qint64 r = 0; r < rows; r++)
+        for(qint64 c = 1; c < cols; c++)
+            colDeviation = qMax(colDeviation, qAbs(v[r * cols + c] - v[r * cols]));
+    if(colDeviation <= tolerance) {
+        QVector<double> column(rows);
+        for(qint64 r = 0; r < rows; r++)
+            column[r] = v[r * cols];
+        *values = column;
+        Pleview::log()->info(QString("HDF5 dataset \"%1\" of shape %2 repeats one column; using it as %3 values")
+                             .arg(name).arg(shapeString(dims)).arg(rows));
+        return true;
+    }
+
+    Pleview::log()->warning(QString("HDF5 dataset \"%1\" has shape %2 but is not one vector repeated "
+                                    "(rows differ by up to %3, columns by up to %4)")
+                            .arg(name).arg(shapeString(dims)).arg(rowDeviation).arg(colDeviation));
+    return false;
+}
+
 } // namespace
 
 
@@ -129,6 +189,9 @@ std::unique_ptr<GridData2D> Hdf5Import::read(QIODevice *device, bool interactive
     if(!readDataset(file.id, "x", &xs, &xdims)
             || !readDataset(file.id, "y", &ys, &ydims)
             || !readDataset(file.id, "z", &zs, &zdims))
+        return nullptr;
+
+    if(!reduceToVector("x", &xs, xdims) || !reduceToVector("y", &ys, ydims))
         return nullptr;
 
     const qint64 nx = xs.size(), ny = ys.size();
