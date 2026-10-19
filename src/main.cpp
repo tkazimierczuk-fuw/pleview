@@ -21,6 +21,8 @@
 
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
+    // unlike argv, arguments() decodes non-ASCII file names correctly on Windows
+    const QStringList args = QCoreApplication::arguments();
 
     QString dir = Pleview::settings()->value("path","").toString();
     if(!dir.isEmpty())
@@ -29,14 +31,14 @@ int main(int argc, char **argv) {
     MainWindow window(Pleview::engine());
     window.show();
 
-    if(argc == 2)
-        window.open(argv[1]);
+    if(args.size() == 2)
+        window.open(args[1]);
 
     //-----------
-    if(argc == 4 && argv[1] == QString("--convert")) {
-        window.open(argv[2]);
+    if(args.size() == 4 && args[1] == "--convert") {
+        window.open(args[2]);
 
-        QSettings sett(QString(argv[2])+".ini", QSettings::IniFormat);
+        QSettings sett(args[2] + ".ini", QSettings::IniFormat);
         const double invalid = 1e9;
         double pos0 = sett.value("Calibration/InitialPosition", invalid).toDouble();
         double incr = sett.value("Calibration/Increment", 1).toDouble();
@@ -62,7 +64,7 @@ int main(int argc, char **argv) {
 
         Pleview::engine()->setAxisConfiguration(Engine::Y, yaxis);
 
-        QFile file(argv[3]);
+        QFile file(args[3]);
         file.open(QIODevice::WriteOnly);
         Pleview::engine()->save(&file);
         file.close();
