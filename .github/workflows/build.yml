@@ -1,0 +1,204 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (Ubuntu 22.04)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ qt6-base-dev libqt6svg6-dev qt6-qpa-plugins libgl-dev \
+            libboost-dev libhdf5-dev zlib1g-dev rpm python3-h5py
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Smoke test (build tree)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python3 .github/scripts/smoke_test.py build/pleview --hdf5
+
+      - name: Package (DEB, RPM)
+        working-directory: build
+        run: cpack -G "DEB;RPM"
+
+      - name: Smoke test (installed DEB)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          sudo apt-get install -y ./build/pleview_*.deb
+          dpkg -L pleview
+          python3 .github/scripts/smoke_test.py /usr/bin/pleview --hdf5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pleview-linux
+          path: |
+            build/*.deb
+            build/*.rpm
+          if-no-files-found: error
+
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        # CMake is preinstalled on the runner
+        run: brew install qt boost hdf5 ninja
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install h5py
+        run: python -m pip install h5py numpy
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
+          -DHDF5_ROOT="$(brew --prefix hdf5)"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Smoke test (build tree)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python .github/scripts/smoke_test.py build/PLEview.app/Contents/MacOS/PLEview --hdf5
+
+      - name: Install (macdeployqt)
+        run: cmake --install build --prefix "$PWD/stage"
+
+      - name: Check the bundle is self-contained
+        run: |
+          # no Mach-O file in the bundle may refer to Homebrew libraries
+          find stage/PLEview.app -type f -exec file {} + | grep Mach-O | cut -d: -f1 > machos.txt
+          wc -l machos.txt
+          if xargs -n1 otool -L < machos.txt | grep -E '^[[:space:]]+(/opt/homebrew|/usr/local)/'; then
+            echo "::error::The bundle refers to libraries outside of it"
+            exit 1
+          fi
+          codesign --verify --deep --strict stage/PLEview.app
+
+      - name: Smoke test (installed bundle)
+        # macdeployqt deploys only the cocoa platform plugin
+        run: python .github/scripts/smoke_test.py stage/PLEview.app/Contents/MacOS/PLEview --hdf5
+
+      - name: Package (DMG)
+        working-directory: build
+        run: |
+          # hdiutil occasionally fails with "Resource busy" on CI machines
+          for attempt in 1 2 3; do
+            cpack -G DragNDrop && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pleview-macos
+          path: build/*.dmg
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install h5py
+        run: python -m pip install h5py numpy
+
+      - name: Cache vcpkg packages
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ env.ImageVersion }}-hdf5-boost-ublas
+
+      - name: Install HDF5 and Boost (vcpkg)
+        shell: bash
+        run: |
+          mkdir -p vcpkg-cache
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install --triplet x64-windows hdf5 boost-ublas
+
+      - name: Configure
+        shell: bash
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_TARGET_TRIPLET=x64-windows
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Smoke test (build tree)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python .github/scripts/smoke_test.py build/pleview.exe --hdf5
+
+      - name: Install (windeployqt)
+        run: cmake --install build --prefix stage
+
+      - name: Smoke test (installed)
+        shell: pwsh
+        run: |
+          # Only the installed DLLs may be used: drop Qt from PATH. windeployqt
+          # deploys only the windows platform plugin, so take offscreen from Qt.
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notlike "$env:QT_ROOT_DIR*" }) -join ';'
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $env:QT_QPA_PLATFORM_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins\platforms"
+          Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
+          Get-ChildItem stage -Name
+          python .github/scripts/smoke_test.py stage/pleview.exe --hdf5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) { choco install nsis -y --no-progress }
+
+      - name: Package (NSIS, ZIP)
+        # not "cpack": Chocolatey's cpack.exe comes first in PATH on the runner
+        run: cmake --build build --target package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pleview-windows
+          path: |
+            build/pleview-*.exe
+            build/pleview-*.zip
+          if-no-files-found: error
