@@ -30,6 +30,17 @@ message(STATUS "Building against Qt ${QT_VERSION}")
 find_package(Boost REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 
+# Optional HDF5 import format; point CMake at the library with -DHDF5_ROOT=...
+option(PLEVIEW_WITH_HDF5 "Build the HDF5 import format (needs the HDF5 C library)" ON)
+if(PLEVIEW_WITH_HDF5)
+    find_package(HDF5 COMPONENTS C)
+    if(HDF5_FOUND)
+        message(STATUS "HDF5 import enabled (HDF5 ${HDF5_VERSION}: ${HDF5_C_LIBRARIES})")
+    else()
+        message(WARNING "HDF5 not found - building without HDF5 import. Set HDF5_ROOT, or pass -DPLEVIEW_WITH_HDF5=OFF to silence this.")
+    endif()
+endif()
+
 
 INCLUDE_DIRECTORIES(
     ${pleview_SOURCE_DIR}/src
@@ -188,6 +199,12 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     target_compile_definitions(pleview PRIVATE UNICODE)
 endif()
 TARGET_LINK_LIBRARIES(pleview Qt::Widgets Qt::Svg Qt::PrintSupport Qt::Concurrent Qt::Xml qwt4pleview muparser zlib voro)
+if(PLEVIEW_WITH_HDF5 AND HDF5_FOUND)
+    target_sources(pleview PRIVATE ${pleview_SOURCE_DIR}/src/dataimport_hdf5.cpp)
+    target_include_directories(pleview PRIVATE ${HDF5_C_INCLUDE_DIRS} ${HDF5_INCLUDE_DIRS})
+    target_compile_definitions(pleview PRIVATE PLEVIEW_WITH_HDF5 ${HDF5_C_DEFINITIONS} ${HDF5_DEFINITIONS})
+    TARGET_LINK_LIBRARIES(pleview ${HDF5_C_LIBRARIES})
+endif()
 
 
 #ADD_SUBDIRECTORY(src/plugins)
@@ -227,6 +244,35 @@ IF(WIN32)
      endif()
      STRING(REPLACE ";" " " _windeployqt_flags "${_windeployqt_flags}")
      INSTALL(CODE "execute_process(COMMAND \"${WINDEPLOYQT_EXECUTABLE}\" ${_windeployqt_flags} \"\${CMAKE_INSTALL_PREFIX}/pleview.exe\")")
+
+     # HDF5 runtime, which windeployqt does not handle: hdf5.dll and the
+     # compression libraries it may depend on, from the same directory
+     if(PLEVIEW_WITH_HDF5 AND HDF5_FOUND)
+         SET(_hdf5_dll "")
+         foreach(_lib ${HDF5_C_LIBRARIES})
+             if(TARGET ${_lib})
+                 get_target_property(_hdf5_dll ${_lib} IMPORTED_LOCATION_RELEASE)
+                 if(NOT _hdf5_dll)
+                     get_target_property(_hdf5_dll ${_lib} IMPORTED_LOCATION)
+                 endif()
+             elseif(_lib MATCHES "hdf5\\.lib$")
+                 get_filename_component(_lib_dir "${_lib}" DIRECTORY)
+                 SET(_hdf5_dll "${_lib_dir}/../bin/hdf5.dll")
+             endif()
+         endforeach()
+         if(_hdf5_dll MATCHES "\\.dll$" AND EXISTS "${_hdf5_dll}")
+             get_filename_component(_hdf5_bin_dir "${_hdf5_dll}" DIRECTORY)
+             SET(_hdf5_runtime "${_hdf5_dll}")
+             foreach(_dep zlib.dll zlib1.dll szip.dll aec.dll libaec.dll)
+                 if(EXISTS "${_hdf5_bin_dir}/${_dep}")
+                     LIST(APPEND _hdf5_runtime "${_hdf5_bin_dir}/${_dep}")
+                 endif()
+             endforeach()
+             INSTALL(FILES ${_hdf5_runtime} DESTINATION .)
+         else()
+             message(WARNING "HDF5 DLL not found; the installed package will lack HDF5 support files")
+         endif()
+     endif()
 
      # Ship the MSVC runtime DLLs next to pleview.exe, so that the Visual C++
      # Redistributable does not have to be installed separately

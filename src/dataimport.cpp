@@ -2,6 +2,9 @@
 #include "dataimport.h"
 #include "dataimport_pumpprobe.h"
 #include "dataimport_hamamatsu.h"
+#ifdef PLEVIEW_WITH_HDF5
+#include "dataimport_hdf5.h"
+#endif
 
 
 // AsciiMultiFileImport class
@@ -434,6 +437,11 @@ void DataReader::read(Engine *engine, const QString &filename, int formatId, boo
 
 QList<QSharedPointer<ImportFormat> > DataReader::formats() {
     QList<QSharedPointer<ImportFormat> > list;
+#ifdef PLEVIEW_WITH_HDF5
+    // first: it recognizes its files reliably by their signature, while the
+    // ASCII readers may misinterpret binary data
+    list.append(QSharedPointer<ImportFormat>(new Hdf5Import()));
+#endif
     list.append(QSharedPointer<ImportFormat>(new AsciiSerialImport()));
     list.append(QSharedPointer<ImportFormat>(new AsciiMatrixImport()));
     list.append(QSharedPointer<ImportFormat>(new AsciiPumpProbeImport()));

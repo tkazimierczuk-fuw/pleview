@@ -38,6 +38,14 @@ Boost is a collection of C++ libraries that extend the standard library with man
 2. Download the source code for Windows
 3. Extract the archive and choose a location where you want to keep the source files, for example `C:\boost`
 
+## HDF5 (optional)
+
+The HDF5 import format needs the HDF5 C library, built with the same compiler (MSVC).
+Any installation that provides `hdf5-config.cmake` works, for example the official HDF5
+binaries or the `hdf5` package of Anaconda (`<anaconda>\Library`). Point CMake at it with
+`-DHDF5_ROOT=...`. If HDF5 is not found, PLEview is built without HDF5 import; pass
+`-DPLEVIEW_WITH_HDF5=OFF` to skip it explicitly.
+
 ## Building the application
 
 1. Navigate to a directory where you want your project files to be located
@@ -61,12 +69,13 @@ git clone https://github.com/tkazimierczuk-fuw/pleview
 From a "x64 Native Tools Command Prompt for VS 2022":
 
 ```
-cmake -S pleview -B build -G Ninja -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64 -DBOOST_ROOT=C:/boost
+cmake -S pleview -B build -G Ninja -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64 -DBOOST_ROOT=C:/boost -DHDF5_ROOT=C:/hdf5
 cmake --build build
 cmake --install build --prefix C:/pleview-install
 ```
 
-The install step copies the required Qt libraries next to `pleview.exe` (via `windeployqt`).
+The install step copies the required Qt libraries next to `pleview.exe` (via `windeployqt`),
+together with the MSVC runtime and, if enabled, `hdf5.dll` and its compression libraries.
 
 CMake uses Qt6 if it can find it and falls back to Qt5 otherwise. To choose explicitly, add
 `-DQT_VERSION_MAJOR=5` or `-DQT_VERSION_MAJOR=6` (and point `CMAKE_PREFIX_PATH` at that Qt).

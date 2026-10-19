@@ -300,7 +300,11 @@ void MainWindow::save(const QString &fileName) {
 
 void MainWindow::open(QString fname) {
     if(fname.isEmpty()) {
+#ifdef PLEVIEW_WITH_HDF5
+        QString filters = "Any supported file (*.plvz *.ple *.txt *.h5 *.hdf5 *.hdf *.he5)";
+#else
         QString filters = "Any supported file (*.plvz *.ple *.txt)";
+#endif
 
         foreach(QSharedPointer<ImportFormat> format, DataReader::formats()) {
             filters.append(";;");
