@@ -175,8 +175,11 @@ std::unique_ptr<GridData2D> AsciiSerialImport::read(QIODevice * device, bool int
 
     y = 0;
     // discard initial comments
-    while(!readAsciiLine(device, &x, &y, &value) && !device->atEnd())
-        ;
+    bool found = false;
+    while(!found && !device->atEnd())
+        found = readAsciiLine(device, &x, &y, &value);
+    if(!found)
+        return 0; // no numeric line at all: not a file in this format
     progress.setValue(device->pos());
 
     ys.append(y);
