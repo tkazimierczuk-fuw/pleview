@@ -202,7 +202,24 @@ SET(RC_SRCS ${pleview_SOURCE_DIR}/img/resources.qrc)
 # The resource compiler's dependencies are not scanned, so list the icons explicitly
 SET_SOURCE_FILES_PROPERTIES(${pleview_SOURCE_DIR}/img/pleview.rc PROPERTIES
     OBJECT_DEPENDS "${pleview_SOURCE_DIR}/img/pleview.ico;${pleview_SOURCE_DIR}/img/pleview_file.ico")
-ADD_EXECUTABLE(pleview WIN32 ${Pleview_SRCS} ${RC_SRCS} ${pleview_SOURCE_DIR}/img/pleview.rc ${plugin_SRCS})
+if(APPLE)
+    # Application bundle: icon in Contents/Resources, Info.plist from install/
+    SET(PLEVIEW_ICNS ${pleview_SOURCE_DIR}/img/pleview.icns)
+    SET_SOURCE_FILES_PROPERTIES(${PLEVIEW_ICNS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+endif()
+ADD_EXECUTABLE(pleview WIN32 MACOSX_BUNDLE ${Pleview_SRCS} ${RC_SRCS} ${pleview_SOURCE_DIR}/img/pleview.rc ${PLEVIEW_ICNS} ${plugin_SRCS})
+if(APPLE)
+    SET_TARGET_PROPERTIES(pleview PROPERTIES
+        OUTPUT_NAME PLEview
+        MACOSX_BUNDLE_INFO_PLIST ${pleview_SOURCE_DIR}/install/Info.plist.in
+        MACOSX_BUNDLE_BUNDLE_NAME PLEview
+        MACOSX_BUNDLE_GUI_IDENTIFIER pl.edu.fuw.pleview
+        MACOSX_BUNDLE_ICON_FILE pleview.icns
+        MACOSX_BUNDLE_INFO_STRING "PLEview ${PLEVIEW_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING ${PLEVIEW_VERSION}
+        MACOSX_BUNDLE_BUNDLE_VERSION ${PLEVIEW_VERSION}
+        MACOSX_BUNDLE_COPYRIGHT "Tomasz Kazimierczuk, GPL v2")
+endif()
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     # Qt6 defines both UNICODE and _UNICODE; _UNICODE would switch muParser to
     # wide strings, which PLEview does not use. Keep the Qt5 behaviour.
@@ -221,9 +238,28 @@ endif()
 #ADD_SUBDIRECTORY(src/plugins)
 
 
-INSTALL(TARGETS pleview
-        DESTINATION .
-    )
+if(WIN32)
+    INSTALL(TARGETS pleview DESTINATION .)
+elseif(APPLE)
+    INSTALL(TARGETS pleview BUNDLE DESTINATION .)
+else()
+    include(GNUInstallDirs)
+    INSTALL(TARGETS pleview RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    INSTALL(FILES ${pleview_SOURCE_DIR}/install/pleview.desktop
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    INSTALL(FILES ${pleview_SOURCE_DIR}/img/logo.png
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/48x48/apps
+            RENAME pleview.png)
+endif()
+
+if(WIN32 OR APPLE)
+    # Directory of the Qt tools (windeployqt, macdeployqt)
+    get_target_property(_qmake_executable Qt::qmake IMPORTED_LOCATION)
+    if(NOT _qmake_executable)
+        get_target_property(_qmake_executable Qt::qmake IMPORTED_LOCATION_RELEASE)
+    endif()
+    get_filename_component(_qt_bin_dir "${_qmake_executable}" DIRECTORY)
+endif()
 
 
 
@@ -237,17 +273,65 @@ SET(CPACK_PACKAGE_INSTALL_DIRECTORY "pleview-${PLEVIEW_VERSION}")
 
 
 
-IF(UNIX AND NOT APPLE)   
-    SET(CPACK_GENERATOR "RPM")
-    SET(CPACK_STRIP_FILES "pleview")
-    SET(CPACK_PACKAGE_ICON "${pleview_SOURCE_DIR}/img/icon-installer.gif")
+IF(UNIX AND NOT APPLE)
+    # DEB always; RPM too when rpmbuild is available
+    SET(CPACK_GENERATOR "DEB")
+    find_program(RPMBUILD_EXECUTABLE rpmbuild)
+    if(RPMBUILD_EXECUTABLE)
+        LIST(APPEND CPACK_GENERATOR "RPM")
+    endif()
+    SET(CPACK_PACKAGE_NAME "pleview")
+    SET(CPACK_PACKAGE_CONTACT "Tomasz Kazimierczuk <Tomasz.Kazimierczuk@fuw.edu.pl>")
+    SET(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/tkazimierczuk-fuw/pleview")
+    SET(CPACK_STRIP_FILES TRUE)
+
+    SET(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+    SET(CPACK_DEBIAN_PACKAGE_SECTION "science")
+    SET(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    # Qt platform plugins are loaded at run time, so dpkg-shlibdeps misses them
+    if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+        SET(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
+    endif()
+
+    SET(CPACK_RPM_FILE_NAME RPM-DEFAULT)
+    SET(CPACK_RPM_PACKAGE_LICENSE "GPLv2")
+    SET(CPACK_RPM_PACKAGE_GROUP "Applications/Engineering")
+    SET(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
+        /usr/share/applications /usr/share/icons /usr/share/icons/hicolor
+        /usr/share/icons/hicolor/48x48 /usr/share/icons/hicolor/48x48/apps)
 ENDIF(UNIX AND NOT APPLE)
+
+
+IF(APPLE)
+    # Copy the Qt frameworks and plugins, and other non-system libraries such
+    # as HDF5, into the installed bundle. macdeployqt changes the binaries, so
+    # sign the result again (ad hoc), as Apple Silicon refuses unsigned code.
+    find_program(MACDEPLOYQT_EXECUTABLE macdeployqt HINTS "${_qt_bin_dir}")
+    if(NOT MACDEPLOYQT_EXECUTABLE)
+        message(FATAL_ERROR "macdeployqt not found next to qmake (${_qt_bin_dir})")
+    endif()
+    INSTALL(CODE "
+        set(_bundle \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/PLEview.app\")
+        execute_process(COMMAND \"${MACDEPLOYQT_EXECUTABLE}\" \"\${_bundle}\" -always-overwrite
+                        COMMAND_ERROR_IS_FATAL ANY)
+        execute_process(COMMAND codesign --force --deep --sign - \"\${_bundle}\"
+                        COMMAND_ERROR_IS_FATAL ANY)
+        # In the disk image, offer a link to drag the application to
+        if(\"\${_bundle}\" MATCHES \"/_CPack_Packages/\")
+            execute_process(COMMAND ln -sfn /Applications \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/Applications\")
+        endif()
+    ")
+
+    SET(CPACK_GENERATOR "DragNDrop")
+    SET(CPACK_PACKAGE_FILE_NAME "PLEview-${PLEVIEW_VERSION}-macOS-${CMAKE_SYSTEM_PROCESSOR}")
+    SET(CPACK_DMG_VOLUME_NAME "PLEview ${PLEVIEW_VERSION}")
+    # The license agreement window needs tools removed from recent macOS
+    SET(CPACK_DMG_SLA_USE_RESOURCE_FILE_LICENSE OFF)
+ENDIF(APPLE)
 
 
 IF(WIN32)
      # Copy the Qt runtime (DLLs and plugins) next to the installed executable
-     get_target_property(_qmake_executable Qt::qmake IMPORTED_LOCATION)
-     get_filename_component(_qt_bin_dir "${_qmake_executable}" DIRECTORY)
      find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin_dir}")
      SET(_windeployqt_flags --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-compiler-runtime)
      if(QT_VERSION_MAJOR GREATER_EQUAL 6)

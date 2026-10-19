@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PLEview
+GenericName=2D Data Viewer
+Comment=Visualize PLE-type two-dimensional data
+Exec=pleview %f
+Icon=pleview
+Terminal=false
+Categories=Science;Physics;DataVisualization;Qt;
+Keywords=PLE;photoluminescence;spectroscopy;map;plot;
