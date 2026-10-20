@@ -340,7 +340,7 @@ void Engine::prepareData() {
     data2d->setXValues(args);
     args = _axisConfig[Y].values(original->yValues());
     data2d->setYValues(args);
-    // transformManager->transform(data2d); // TODO!!!
+    transformManager->transform(data2d.get());
     emitDataChanged();
 }
 
