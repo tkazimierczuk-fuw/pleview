@@ -104,6 +104,7 @@ void ColorMap::serializeToXml(QXmlStreamWriter * writer, const QString & tagName
   writer->writeStartElement(tagName);
   writeXmlAttribute(writer, "min", d_min);
   writeXmlAttribute(writer, "max", d_max);
+  writeXmlAttribute(writer, "autoscale", autoscale);
 
   QMap<double, QRgb>::const_iterator i = d_stops.constBegin();
   while (i != d_stops.constEnd()) {
@@ -111,7 +112,6 @@ void ColorMap::serializeToXml(QXmlStreamWriter * writer, const QString & tagName
       writeXmlAttribute(writer, "pos", i.key());
       writeXmlAttribute(writer, "color", QColor(i.value()).name());
       writeXmlAttribute(writer, "alpha", qAlpha(i.value()));
-      writeXmlAttribute(writer, "autoscale", autoscale);
       writer->writeEndElement();
       ++i;
   }
@@ -124,7 +124,9 @@ void ColorMap::serializeToXml(QXmlStreamWriter * writer, const QString & tagName
 void ColorMap::unserializeFromXml(QXmlStreamReader * reader) {
   d_min = 0.49;
   d_max = 0.51;
-  autoscale = true;
+  // older versions wrote "autoscale" on the <step> elements, where it was never
+  // read; keep the stored range of such files
+  autoscale = false;
   readXmlAttribute(reader, "min", &d_min);
   readXmlAttribute(reader, "max", &d_max);
   readXmlAttribute(reader, "autoscale", &autoscale);
