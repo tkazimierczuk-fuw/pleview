@@ -8,7 +8,18 @@ ColorDock::ColorDock(Engine *engine) {
     QHBoxLayout * layout = new QHBoxLayout();
 
 
-    configWidget = new ColorMapConfig(this, engine->ptr_colorMap(), false);
+    // The widget edits its own copy of the color map; keep it in sync with the
+    // engine in both directions (setColorMap() ignores unchanged maps, so this
+    // does not loop)
+    std::shared_ptr<ColorMap> colorMap = engine->ptr_colorMap();
+    configWidget = new ColorMapConfig(this, colorMap, false);
+    connect(colorMap.get(), &ColorMap::valueChanged, engine, [engine, colorMap] {
+        engine->setColorMap(*colorMap);
+    });
+    connect(engine, &Engine::colorMapChanged, colorMap.get(), [colorMap](const ColorMap &map) {
+        if(*colorMap != map)
+            *colorMap = map;
+    });
     configWidget->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
     layout->addWidget(configWidget);
 
