@@ -194,6 +194,8 @@ void ColorMap::updateLimits(const QVector<double> &values) {
 
     double min2 = qInf(), max2 = -qInf();
     foreach(double d, values) {
+        if(!qIsFinite(d)) // e.g. log(0) after a transformation
+            continue;
         if(d < min2)
             min2 = d;
         if(d > max2)

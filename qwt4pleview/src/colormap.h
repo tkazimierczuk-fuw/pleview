@@ -52,7 +52,8 @@ public:
   double fractionToValue(double fraction) const { return d_min+(d_max-d_min)*fraction; }
 
   bool operator==(const ColorMap &other) const {
-      return (d_stops == other.d_stops) && (d_min == other.d_min) && (d_max == other.d_max);
+      return (d_stops == other.d_stops) && (d_min == other.d_min) && (d_max == other.d_max)
+              && (autoscale == other.autoscale);
   }
 
   bool operator!=(const ColorMap &other) const {

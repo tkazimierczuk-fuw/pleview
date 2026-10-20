@@ -174,7 +174,9 @@ bool Engine::loadData(QIODevice *device, Engine::Contents contents) {
 void Engine::setData(std::shared_ptr<GridData2D> data) {
     data2d = data;
 
+    const bool autoscale = _colorMap.autoscaling();
     _colorMap.setRange(data2d->minZ(), data2d->maxZ());
+    _colorMap.setAutoscaling(autoscale); // setRange() switches autoscaling off
     original = data2d->clone();
 
     xsec.reset();
@@ -185,10 +187,15 @@ void Engine::setData(std::shared_ptr<GridData2D> data) {
 
 
 void Engine::setColorMap(const ColorMap &map) {
-    if(_colorMap != map) {
-        _colorMap = map;
+    ColorMap newMap(map);
+    // with autoscaling, the range follows the displayed (i.e. transformed) data
+    if(newMap.autoscaling() && data2d)
+        newMap.updateLimits(data2d->rawData());
+
+    if(_colorMap != newMap) {
+        _colorMap = newMap;
         storeXmlSettings(Pleview::settings(), &_colorMap, "colormap");
-        emit(colorMapChanged(map));
+        emit(colorMapChanged(_colorMap));
     }
 }
 
@@ -341,6 +348,8 @@ void Engine::prepareData() {
     args = _axisConfig[Y].values(original->yValues());
     data2d->setYValues(args);
     transformManager->transform(data2d.get());
+    if(_colorMap.autoscaling())
+        setColorMap(_colorMap); // adapts the range to the transformed data
     emitDataChanged();
 }
 
