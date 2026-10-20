@@ -36,6 +36,7 @@ int main(int argc, char **argv) {
 
     //-----------
     if(args.size() == 4 && args[1] == "--convert") {
+        Pleview::setBatchMode(true);
         window.open(args[2]);
 
         QSettings sett(args[2] + ".ini", QSettings::IniFormat);

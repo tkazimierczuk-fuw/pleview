@@ -31,7 +31,13 @@ public:
     //! Return global application log
     static Log * log();
 
+    //! True when running without user interaction (e.g. --convert): importers
+    //! must not show dialogs and use their defaults instead
+    static bool batchMode() { return _batchMode; }
+    static void setBatchMode(bool on) { _batchMode = on; }
+
 private:
+    static bool _batchMode;
     static std::shared_ptr<Engine> _engine;
     static std::shared_ptr<Log> _log;
     static std::shared_ptr<QSettings> _settings;

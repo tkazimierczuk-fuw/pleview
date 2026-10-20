@@ -6,7 +6,13 @@
 #include "dataimport.h"
 
 /**
- * Reads HDF5 files with three numeric datasets in the root group:
+ * Reads HDF5 files. A dialog lists all numeric datasets, at any depth of the
+ * group hierarchy, and lets the user choose x, y and z; x and y may also be
+ * indices 0, 1, 2, .... Defaults are "/x", "/y" and "/z", else datasets with
+ * these names anywhere in the file (for z, else the first 2D dataset). In
+ * batch mode (--convert) the defaults are used without asking.
+ *
+ * The datasets are interpreted as follows:
  *  - "x": coordinates along the x axis (nx values),
  *  - "y": coordinates along the y axis (ny values),
  *  - "z": values on the grid, either a 2D dataset of shape (ny, nx) as

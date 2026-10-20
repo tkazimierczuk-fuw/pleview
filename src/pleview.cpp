@@ -3,6 +3,7 @@
 std::shared_ptr<Engine> Pleview::_engine;
 std::shared_ptr<Log> Pleview::_log;
 std::shared_ptr<QSettings> Pleview::_settings;
+bool Pleview::_batchMode = false;
 
 
 Engine * Pleview::engine() {
