@@ -113,6 +113,10 @@ public:
     //! Get parser expression
     virtual QString text() const { return QString(); }
 
+    //! Check the expression again and update the error display, e.g. after
+    //! the variables known to the parser have changed
+    void validate() { _parserInterface.evaluate(); }
+
 
 signals:
     //! Signal emitted after the edit field lost focus

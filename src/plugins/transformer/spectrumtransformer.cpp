@@ -2,6 +2,7 @@
 
 #include "spectrumtransformer.h"
 #include "parserxml.h"
+#include "pleview.h"
 
 SpectrumTransformer::SpectrumTransformer()
     : DataFilter(new SpectrumTransformerFactory())
@@ -11,9 +12,6 @@ SpectrumTransformer::SpectrumTransformer()
 
 
 void SpectrumTransformer::transform(GridData2D *data, VarDictionary * dict) {
-    //if(!_widget.isNull())
-    //    exprEdit->displayOK();
-
     try
     {
 
@@ -62,9 +60,14 @@ void SpectrumTransformer::transform(GridData2D *data, VarDictionary * dict) {
   }
   catch(mu::Parser::exception_type &e)
   {
-      //if(!_widget.isNull())
-      //    exprEdit->displayErrorMsg(QString::fromStdString(e.GetMsg()));
+      Pleview::log()->warning(QString("[%1] %2").arg(name()).arg(QString::fromStdString(e.GetMsg())));
   }
+
+  // The expression field was checked when it was edited, with the variables
+  // known at that time. Variables from earlier transformations (e.g. "Define a
+  // variable") are defined now, so check it again to show the current status.
+  if(!_widget.isNull())
+      exprEdit->validate();
 }
 
 QWidget * SpectrumTransformer::createControlWidget() {
