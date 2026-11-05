@@ -62,7 +62,16 @@ jobs:
 
       - name: Install dependencies
         # CMake is preinstalled on the runner
-        run: brew install qt boost hdf5 ninja
+        run: brew install boost hdf5 ninja
+
+      # Not Homebrew's Qt: it is split into separate formulas, and macdeployqt
+      # leaves the bundle referring to them
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: clang_64
+          cache: true
 
       - uses: actions/setup-python@v5
         with:
@@ -74,7 +83,6 @@ jobs:
       - name: Configure
         run: >
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-          -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
           -DHDF5_ROOT="$(brew --prefix hdf5)"
 
       - name: Build
