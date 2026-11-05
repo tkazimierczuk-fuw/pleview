@@ -15,15 +15,8 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 SET(CMAKE_AUTOMOC ON)
 SET(CMAKE_AUTORCC ON)
 
-# Builds against Qt6 if found, otherwise Qt5 (5.15 required).
-# Force a version with -DQT_VERSION_MAJOR=5 or -DQT_VERSION_MAJOR=6.
-if(QT_VERSION_MAJOR)
-    find_package(QT NAMES Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core)
-else()
-    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
-endif()
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Svg PrintSupport Concurrent Xml)
-message(STATUS "Building against Qt ${QT_VERSION}")
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Svg PrintSupport Concurrent Xml)
+message(STATUS "Building against Qt ${Qt6_VERSION}")
 
 # Boost is located via BOOST_ROOT or CMAKE_PREFIX_PATH given on the command line,
 # e.g. -DBOOST_ROOT=C:/local/boost_1_85_0
@@ -220,12 +213,10 @@ if(APPLE)
         MACOSX_BUNDLE_BUNDLE_VERSION ${PLEVIEW_VERSION}
         MACOSX_BUNDLE_COPYRIGHT "Tomasz Kazimierczuk, GPL v2")
 endif()
-if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-    # Qt6 defines both UNICODE and _UNICODE; _UNICODE would switch muParser to
-    # wide strings, which PLEview does not use. Keep the Qt5 behaviour.
-    qt_disable_unicode_defines(pleview)
-    target_compile_definitions(pleview PRIVATE UNICODE)
-endif()
+# Qt6 defines both UNICODE and _UNICODE; _UNICODE would switch muParser to
+# wide strings, which PLEview does not use. Define only UNICODE.
+qt_disable_unicode_defines(pleview)
+target_compile_definitions(pleview PRIVATE UNICODE)
 TARGET_LINK_LIBRARIES(pleview Qt::Widgets Qt::Svg Qt::PrintSupport Qt::Concurrent Qt::Xml qwt4pleview muparser ${PLEVIEW_ZLIB} voro)
 if(PLEVIEW_WITH_HDF5 AND HDF5_FOUND)
     target_sources(pleview PRIVATE ${pleview_SOURCE_DIR}/src/dataimport_hdf5.cpp)
@@ -289,9 +280,7 @@ IF(UNIX AND NOT APPLE)
     SET(CPACK_DEBIAN_PACKAGE_SECTION "science")
     SET(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     # Qt platform plugins are loaded at run time, so dpkg-shlibdeps misses them
-    if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-        SET(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
-    endif()
+    SET(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
 
     SET(CPACK_RPM_FILE_NAME RPM-DEFAULT)
     SET(CPACK_RPM_PACKAGE_LICENSE "GPLv2")
@@ -334,9 +323,7 @@ IF(WIN32)
      # Copy the Qt runtime (DLLs and plugins) next to the installed executable
      find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin_dir}")
      SET(_windeployqt_flags --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-compiler-runtime)
-     if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-         LIST(APPEND _windeployqt_flags --no-system-dxc-compiler) # ~16 MB, not needed by a widgets app
-     endif()
+     LIST(APPEND _windeployqt_flags --no-system-dxc-compiler) # ~16 MB, not needed by a widgets app
      STRING(REPLACE ";" " " _windeployqt_flags "${_windeployqt_flags}")
      INSTALL(CODE "execute_process(COMMAND \"${WINDEPLOYQT_EXECUTABLE}\" ${_windeployqt_flags} \"\${CMAKE_INSTALL_PREFIX}/pleview.exe\")")
 

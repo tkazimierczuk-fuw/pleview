@@ -10,10 +10,7 @@ if(POLICY CMP0100)
     cmake_policy(SET CMP0100 NEW) # let AUTOMOC see the .hh headers
 endif()
 
-if(NOT QT_VERSION_MAJOR)
-    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
-endif()
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Xml)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Xml)
 
 SET(SRCS_voro
 ${voro_SOURCE_DIR}/common.cc

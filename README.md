@@ -16,8 +16,7 @@ for the other platforms. Every push is also built on all three by GitHub Actions
 8. Check the following packages in the `Qt` category:
    - `Qt 6.8.x > MSVC 2022 64-bit` (tested with Qt 6.8.3 and Visual Studio 2022 Build Tools)
    - Alternatively `Qt 6.8.x > MinGW 64-bit` together with `Developer and Designer Tools > MinGW 64-bit` (not tested yet)
-9. The project still builds with `Qt 5.15` as well (see below)
-10. Proceed with the installation
+9. Proceed with the installation
 
 Instead of the online installer, Qt can also be downloaded without an account using [aqtinstall](https://github.com/miurahr/aqtinstall):
 
@@ -81,22 +80,19 @@ cmake --install build --prefix C:/pleview-install
 The install step copies the required Qt libraries next to `pleview.exe` (via `windeployqt`),
 together with the MSVC runtime and, if enabled, `hdf5.dll` and its compression libraries.
 
-CMake uses Qt6 if it can find it and falls back to Qt5 otherwise. To choose explicitly, add
-`-DQT_VERSION_MAJOR=5` or `-DQT_VERSION_MAJOR=6` (and point `CMAKE_PREFIX_PATH` at that Qt).
-
 To build the installer (NSIS) and a portable zip, run `cpack` in the build directory
 (or `cmake --build build --target package`).
 
 ## Linux
 
-Tested on Ubuntu 22.04 with Qt 6.2; Qt 5.15 works too. Install the dependencies:
+Tested on Ubuntu 22.04 with Qt 6.2. Install the dependencies:
 
 ```
 sudo apt install cmake ninja-build g++ qt6-base-dev libqt6svg6-dev qt6-qpa-plugins libgl-dev libboost-dev libhdf5-dev zlib1g-dev
 ```
 
 (`libhdf5-dev` is optional, see [HDF5](#hdf5-optional).) On other distributions install the
-corresponding packages: Qt 6 (or 5.15) with the Svg module, Boost headers, zlib and HDF5.
+corresponding packages: Qt 6 with the Svg module, Boost headers, zlib and HDF5.
 Then build and install:
 
 ```

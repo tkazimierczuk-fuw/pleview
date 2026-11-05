@@ -16,18 +16,7 @@
 
 class QImage;
 
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-typedef uint qhash_result_t;
-
-// Qt6 provides qHash(QSize) itself
-inline uint qHash(const QSize &key, uint seed = 0) {
-    return qHash(key.width(), seed) ^ qHash(key.height(), seed);
-}
-#else
-typedef size_t qhash_result_t;
-#endif
-
-inline qhash_result_t qHash(const QRectF &key, qhash_result_t seed = 0)
+inline size_t qHash(const QRectF &key, size_t seed = 0)
 {
     const double fx = 52.4; // any number will work
     return qHash((int) (key.left() + fx * key.right() + fx*fx * key.top() + fx*fx*fx * key.bottom()), seed);

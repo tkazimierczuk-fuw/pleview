@@ -7,10 +7,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 
-if(NOT QT_VERSION_MAJOR)
-    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
-endif()
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Concurrent PrintSupport Svg Xml)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent PrintSupport Svg Xml)
 
 # Bundled upstream Qwt 6.3.0 (qwt/src), built without OpenGL support
 file(GLOB QWT_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/qwt/src/*.cpp)
