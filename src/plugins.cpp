@@ -2,6 +2,8 @@
 
 #include "zeemanplugin.h"
 #include "comment.h"
+#include "pointpicker.h"
+#include "peakfinder.h"
 #include "xsectionfitter.h"
 #include "rangevariablefilter.h"
 #include "spectrumtransformer.h"
@@ -52,6 +54,8 @@ QList<QObject*> listOfPlugins() {
     QList<QObject*> plugins;
     plugins.append(new ZeemanPlugin());
     plugins.append(new CommentFactory());
+    plugins.append(new PointPickerFactory());
+    plugins.append(new PeakFinderFactory());
     plugins.append(new XSectionFitterFactory());
     plugins.append(new RangeVariableFilterFactory());
     plugins.append(new SpectrumTransformerFactory());
