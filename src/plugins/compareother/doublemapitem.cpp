@@ -13,6 +13,7 @@ DoubleMapItem * DoubleMapItem::createDoubleMapItem() {
 
 void DoubleMapItem::setColor(int i, const QColor &color) {
     _doubleMapThread->setColor(i, color);
+    clearCache();
 }
 
 
@@ -55,31 +56,37 @@ void DoubleMapItem::DoubleMapRenderThread::setColor(int i, const QColor &color) 
 }
 
 
+QImage DoubleMapItem::DoubleMapRenderThread::render(QRectF area, QSize resultSize) {
+    QMutexLocker locker(&dataMutex);
+    if(!d_data || resultSize.isEmpty())
+        return QImage();
+    if(!d_data2)
+        return d_data->render(area, resultSize, d_colormap);
 
-//bool DoubleMapItem::DoubleMapRenderThread::recache() {
-//    QMutexLocker locker(&dataMutex);
+    // Render each dataset on its own grid with the common color map, then
+    // use the gray level of each pixel as the weight of that dataset's color
+    QImage im1 = d_data->render(area, resultSize, d_colormap);
+    QImage im2 = d_data2->render(area, resultSize, d_colormap);
+    if(im1.isNull() || im2.isNull())
+        return im1;
 
-//    if(d_data == 0 || d_data2 == 0)
-//        return false;
-
-//    if(colorsCached)
-//        return true; // nothing to do
-
-//    int counter = 0;
-//    _cacheC.resize(d_data->size());
-
-//    for(int ix = 0; ix < d_data->cols(); ix++) {
-//        for(int iy = 0; iy < d_data->rows(); iy++) {
-//            int v = qGray(d_colormap.color(d_data->valueAtIndex(ix, iy)).rgb());
-//            int w = qGray(d_colormap.color(d_data2->valueAtIndexBounded(ix, iy)).rgb());
-//            _cacheC[counter++] = QColor::fromRgb((v*qRed(_color1) + w*qRed(_color2))/255,
-//                                                 (v*qGreen(_color1) + w*qGreen(_color2))/255,
-//                                                 (v*qBlue(_color1) + w*qBlue(_color2))/255);
-//      }
-
-//     if(dataAbort)
-//        return false;
-//    }
-//    colorsCached = true;
-//    return true;
-//}
+    QImage result(resultSize, QImage::Format_ARGB32);
+    for(int j = 0; j < resultSize.height(); j++) {
+        const QRgb *line1 = reinterpret_cast<const QRgb*>(im1.constScanLine(j));
+        const QRgb *line2 = reinterpret_cast<const QRgb*>(im2.constScanLine(j));
+        QRgb *out = reinterpret_cast<QRgb*>(result.scanLine(j));
+        for(int i = 0; i < resultSize.width(); i++) {
+            bool in1 = qAlpha(line1[i]) != 0, in2 = qAlpha(line2[i]) != 0;
+            if(!in1 && !in2) { // outside both datasets
+                out[i] = qRgba(0, 0, 0, 0);
+                continue;
+            }
+            int v = in1 ? qGray(line1[i]) : 0;
+            int w = in2 ? qGray(line2[i]) : 0;
+            out[i] = qRgb(qMin(255, (v*qRed(_color1) + w*qRed(_color2)) / 255),
+                          qMin(255, (v*qGreen(_color1) + w*qGreen(_color2)) / 255),
+                          qMin(255, (v*qBlue(_color1) + w*qBlue(_color2)) / 255));
+        }
+    }
+    return result;
+}

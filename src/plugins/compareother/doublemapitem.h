@@ -35,6 +35,9 @@ public:
     void setSecondData(std::shared_ptr<const GridData2D> data);
     void setColor(int i, const QColor &color);
 
+    //! Combine both datasets: brightness of each one weights its own color
+    QImage render(QRectF area, QSize resultSize) override;
+
 protected:
     std::shared_ptr<const GridData2D> d_data2;
 
