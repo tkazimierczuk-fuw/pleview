@@ -38,7 +38,7 @@ void ParserInterface::evaluate() {
 
 void ParserInterface::displayOK() {
     if(_exprEdit)
-        _exprEdit->setStyleSheet("background:white");
+        _exprEdit->setStyleSheet(QString()); // theme colors: a fixed light background is unreadable with a dark theme
     if(_errorLabel)
         _errorLabel->setText(QString());
 }
@@ -50,7 +50,7 @@ void ParserInterface::displayWarningMsg(const QString &msg) {
         _errorLabel->setText(msg);
     }
     if(_exprEdit)
-        _exprEdit->setStyleSheet("background:#ffffaa");
+        _exprEdit->setStyleSheet("background:#ffffaa; color:black");
 }
 
 
@@ -60,7 +60,7 @@ void ParserInterface::displayErrorMsg(const QString &msg) {
         _errorLabel->setText(msg);
     }
     if(_exprEdit)
-        _exprEdit->setStyleSheet("background:#ffaaaa");
+        _exprEdit->setStyleSheet("background:#ffaaaa; color:black");
 }
 
 
