@@ -15,6 +15,9 @@ public:
 
     void setVariables(VariablePool * list);
 
+    //! Engine whose data axes give the coordinates for "Copy (including axis values)"
+    void setEngine(Engine * engine) { _engine = engine; }
+
     //! Returns a name of currently focused parameter or null if none is being edited
     QString focusedParameter() const;
 
@@ -52,12 +55,13 @@ private:
 
     Item findItem(const QString &name);
     Item createItem(int fitvarIndex);
-    void copy(const Item & item);
-    void copyErrors(const Item & item);
+    //! Copy values (or their uncertainties) for all spectra, optionally with the axis coordinate of each
+    void copy(const Item & item, bool errors, bool withAxis);
 
     int spectrum;
     QVector<Item>  _varWidgets;
     VariablePool * varPool;
+    Engine * _engine = nullptr;
 
     QGridLayout * _layout;
     QSignalMapper _optionMapper, _editMapper;

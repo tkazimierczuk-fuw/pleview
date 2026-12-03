@@ -63,38 +63,28 @@ void VariableWidget::editingFinished(const QString &name) {
 }
 
 
-void VariableWidget::copy(const Item & item) {
-    QString string;
-    QTextStream out(&string);
-    out.setRealNumberPrecision(10);
-    QVector<double> &vec = (*varPool)[item.fitVarIndex].values;
-    for(int i = 0; i < vec.size(); i++) {
-        out << vec[i] << "\n";
-    }
-    out.flush();
-    QApplication::clipboard()->setText(string);
-}
+void VariableWidget::copy(const Item & item, bool errors, bool withAxis) {
+    const Variable &var = (*varPool)[item.fitVarIndex];
+    const QVector<double> &vec = errors ? var.errors : var.values;
 
-void VariableWidget::copyErrors(const Item & item) {
-
-    QString string;
-
-    QTextStream out(&string);
-
-    out.setRealNumberPrecision(10);
-
-    QVector<double> &vec = (*varPool)[item.fitVarIndex].errors;
-
-    for(int i = 0; i < vec.size(); i++) {
-
-        out << vec[i] << "\n";
-
+    // A Row variable has one value per x pixel, a Col variable one per y pixel
+    QVector<double> axis;
+    std::shared_ptr<const GridData2D> data = _engine ? _engine->data() : nullptr;
+    if(withAxis && data) {
+        if(var.type == Variable::Row)
+            axis = data->xValues();
+        else if(var.type == Variable::Col)
+            axis = data->yValues();
     }
 
-    out.flush();
-
+    // Scientific notation with 9 significant digits, so that small values are not rounded to 0
+    QString string;
+    for(int i = 0; i < vec.size(); i++) {
+        if(withAxis)
+            string += (i < axis.size() ? QString::number(axis[i], 'e', 8) : QString::number(i)) + '\t';
+        string += QString::number(vec[i], 'e', 8) + '\n';
+    }
     QApplication::clipboard()->setText(string);
-
 }
 
 
@@ -104,6 +94,7 @@ void VariableWidget::optionsRequested(const QString &name) {
         return;
 
     QAction copyAll(QIcon(":icons/actions/edit-copy.svg"), "Copy for all spectra", this);
+    QAction copyWithAxis(QIcon(":icons/actions/edit-copy.svg"), "Copy for all spectra (including axis values)", this);
     QAction copyErrorsOnly(QIcon(":icons/actions/edit-copy.svg"), "Copy uncertainity for all spectra", this);
     QAction pasteAll(QIcon(":icons/actions/edit-paste.svg"), "Paste for all spectra", this);
     QAction setAll("Set value for all spectra", this);
@@ -113,6 +104,7 @@ void VariableWidget::optionsRequested(const QString &name) {
         fixAll.setText("Release (unfix) for all spectra");
     QList<QAction*> list;
     list.append(&copyAll);
+    list.append(&copyWithAxis);
     list.append(&copyErrorsOnly);
     list.append(&pasteAll);
     list.append(&setAll);
@@ -120,9 +112,11 @@ void VariableWidget::optionsRequested(const QString &name) {
     list.append(&fixAll);
     QAction * action = QMenu::exec(list, item.optionButton->mapToGlobal(QPoint(0,0)), 0, item.optionButton);
     if(action == &copyAll) {
-        copy(item);
-    }else if(action == &copyErrorsOnly) {
-        copyErrors(item);
+        copy(item, false, false);
+    } else if(action == &copyWithAxis) {
+        copy(item, false, true);
+    } else if(action == &copyErrorsOnly) {
+        copy(item, true, false);
     } else if (action == &pasteAll) {
         QMessageBox::critical(this, "Not implemented", "Feature not implemented yet");
     } else if(action == &fixAll) {

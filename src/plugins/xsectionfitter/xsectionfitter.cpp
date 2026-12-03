@@ -215,6 +215,7 @@ XSectionFitter::~XSectionFitter() {
 void XSectionFitter::init(Engine *engine) {
     _engine = engine;
     _varPool.setEngine(_engine);
+    _varWidget->setEngine(_engine);
     connect(engine, SIGNAL(crossSectionChanged(CrossSection)), merger, SLOT(merge()));
 }
 
