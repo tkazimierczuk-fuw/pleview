@@ -108,7 +108,7 @@ the package manager:
 ```
 cd build
 cpack -G DEB
-sudo apt install ./pleview_0.20.0_amd64.deb
+sudo apt install ./pleview_0.20.1_amd64.deb
 ```
 
 `cpack -G RPM` builds an RPM package (needs `rpmbuild`).
